@@ -1,0 +1,2931 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Deal Calculator | Maple and Millwood Consultants</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#FFFFFF; --panel:#FFFFFF; --panel2:#EAF5F7; --line:#E3E8EC;
+    --teal:#1A93A6; --teal-deep:#0F7A8C; --teal-dim:#EAF5F7; --yellow:#0B1420;
+    --text:#0B1420; --muted:#4A5866; --red:#B3261E; --green:#0E7A5F;
+  }
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:Helvetica,Arial,sans-serif;line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  button,select,summary{min-height:44px}
+  input:not([type=checkbox]){min-height:44px}
+  a{color:var(--teal)}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+  .label{font-size:.72rem;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--teal);margin:0 0 14px}
+  h1{font-size:clamp(2.1rem,5.2vw,3.4rem);line-height:1.12;margin:0 0 18px;letter-spacing:-.015em;max-width:18em}
+  h1 .accent{color:var(--teal)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--teal);color:#fff;
+    text-decoration:none;font-weight:700;border:1px solid var(--teal);border-radius:10px;padding:12px 22px;min-height:48px;
+    font-size:.98rem;cursor:pointer;font-family:inherit}
+  .btn:hover{background:var(--teal-deep);border-color:var(--teal-deep)}
+  .btn.teal{background:var(--teal-deep);border-color:var(--teal-deep);color:#fff}
+  .btn.ghost{background:transparent;color:var(--text);border-color:var(--line)}
+  .btn.ghost:hover{border-color:var(--teal);color:var(--teal)}
+  .btn.small{padding:9px 16px;min-height:44px;font-size:.9rem}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  /* nav */
+  nav.site{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(255,255,255,.96);box-shadow:0 1px 0 var(--line);z-index:20}
+  nav.site .wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+  nav.site a.navlink{color:var(--text);text-decoration:none;font-weight:600;font-size:.94rem;padding:10px 12px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center}
+  nav.site a.navlink:hover{color:var(--teal)}
+  nav.site .spacer{flex:1}
+  .hero{padding:54px 0 34px}
+  .hero p.lede{font-size:1.08rem;color:var(--muted);margin:0;max-width:46em}
+  /* how it works */
+  .how{border-top:1px solid var(--line);padding:34px 0 8px}
+  .how h2{font-size:clamp(1.5rem,3.4vw,2.1rem);margin:0 0 14px;letter-spacing:-.01em}
+  .how .cols{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:start}
+  .how p{color:var(--muted);margin:0 0 14px;max-width:42em}
+  .how p b{color:var(--text)}
+  .options-card{background:var(--panel2);border:1px solid #C7DEE3;border-radius:16px;padding:24px}
+  .options-card h3{margin:0 0 10px;font-size:clamp(1.95rem,3.6vw,2.4rem);line-height:1.12;letter-spacing:-.015em}
+  section.block h2.fund-title{font-size:clamp(2.1rem,4.2vw,2.75rem);line-height:1.12;margin:0 0 6px;letter-spacing:-.015em}
+  .fund-subhead{font-size:1.22rem;font-weight:600;color:var(--teal-deep);margin:0 0 12px;line-height:1.3}
+  .options-list{list-style:none;margin:0;padding:0}
+  .options-list li{padding:13px 0;border-top:1px solid #D3E3E8;color:var(--muted);font-size:.94rem}
+  .options-list b{color:var(--text)}
+  .options-card .options-foot{margin:2px 0 0;padding-top:14px;border-top:1px solid #C7DEE3;
+    font-size:.88rem;font-weight:700;color:var(--teal-deep)}
+  .stackbar{display:flex;height:42px;border-radius:9px;overflow:hidden;font-size:.8rem;font-weight:700;margin-bottom:10px}
+  .stackbar div{display:flex;align-items:center;justify-content:center;min-width:0;white-space:nowrap;overflow:hidden}
+  .sb-first{background:var(--teal);color:#fff}
+  .sb-seller{background:var(--yellow);color:#fff}
+  .sb-down{background:#C9D6DC;color:var(--text)}
+  .stack-legend{display:grid;gap:7px;font-size:.9rem;color:var(--muted)}
+  .stack-legend div{display:flex;justify-content:space-between;gap:12px}
+  .stack-legend b{color:var(--text)}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:26px 0 6px}
+  .step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .step .n{color:var(--teal);font-weight:700;font-size:.85rem;letter-spacing:.14em;margin-bottom:10px}
+  .step b{display:block;margin-bottom:5px}
+  .step p{margin:0;font-size:.9rem;color:var(--muted)}
+  /* tabs */
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:34px 0 18px;scroll-margin-top:84px}
+  .tab{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;
+    cursor:pointer;font-family:inherit;min-height:78px;color:var(--text)}
+  .tab b{display:block;font-size:1rem;margin-bottom:3px}
+  .tab span{font-size:.84rem;color:var(--muted);line-height:1.4;display:block}
+  .tab:hover{border-color:#B9CBD2}
+  .tab[aria-selected=true]{background:var(--teal-dim);border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+  .tab.featured b{color:var(--yellow)}
+  .tab.featured[aria-selected=true]{background:var(--teal-dim);border-color:var(--yellow);box-shadow:inset 0 0 0 1px var(--yellow)}
+  /* calculator */
+  .tab-intro{color:var(--muted);max-width:52em;margin:0 0 18px}
+  .tab-intro b{color:var(--text)}
+  .subtoggle{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px;margin:0 0 18px}
+  .subbtn{border:0;background:transparent;border-radius:999px;padding:10px 30px;font-family:inherit;font-weight:700;font-size:.95rem;color:var(--muted);cursor:pointer;min-height:44px}
+  .subbtn:hover{color:var(--teal)}
+  .subbtn[aria-selected=true]{background:var(--teal);color:#fff}
+  .type-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px}
+  .type-row .type-label{font-weight:700;font-size:.92rem}
+  .type-row .subtoggle{margin:0;flex-wrap:wrap}
+  .type-row .subbtn{padding:10px 20px}
+  .segmented{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px;flex-wrap:wrap}
+  .segbtn{border:0;background:transparent;border-radius:999px;padding:8px 18px;font-family:inherit;font-weight:700;font-size:.88rem;color:var(--muted);cursor:pointer;min-height:44px}
+  .segbtn:hover{color:var(--teal)}
+  .segbtn[aria-pressed=true]{background:var(--teal);color:#fff}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 20px}
+  .tools .tools-label{color:var(--muted);font-size:.9rem;margin-right:2px}
+  .pill{background:transparent;border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-family:inherit;
+    font-weight:600;color:var(--text);cursor:pointer;font-size:.88rem;min-height:44px}
+  .pill:hover{border-color:var(--teal);color:var(--teal)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+  .group{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+  .group h3{margin:0 0 16px;font-size:.98rem}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .field label{display:block;font-size:.84rem;color:var(--muted);margin-bottom:6px}
+  .field.wide{grid-column:1/-1}
+  .inputbox{position:relative}
+  .inputbox input,.inputbox select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 46px 11px 14px;
+    font-size:1rem;font-family:inherit;color:var(--text);background:#fff}
+  .inputbox.has-prefix input{padding-left:30px;padding-right:14px}
+  .inputbox select{padding-right:14px}
+  .inputbox input:focus,.inputbox select:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+  .inputbox select:disabled{background:var(--panel2);color:var(--muted);cursor:not-allowed}
+  .field-note{font-size:.8rem;font-weight:600;color:var(--teal-deep);margin:6px 0 0}
+  .display-value{border:1px solid var(--teal);background:var(--teal-dim);border-radius:10px;
+    padding:11px 14px;font-size:1.08rem;font-weight:700;color:var(--text);min-height:48px;
+    display:flex;align-items:center}
+  .group-note{background:var(--teal-dim);border:1px solid #C7DEE3;border-radius:10px;
+    padding:10px 14px;font-size:.88rem;margin:0 0 16px}
+  .unit{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.86rem;pointer-events:none}
+  .prefix{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.95rem;pointer-events:none}
+  .check{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;
+    min-height:48px;cursor:pointer;font-weight:600;color:var(--text)!important;font-size:.9rem!important;background:#fff;margin:0!important}
+  .check input{width:20px;height:20px;accent-color:var(--teal);flex:none}
+  details.group{padding:0}
+  details.group summary{cursor:pointer;font-weight:700;padding:16px 20px;display:flex;align-items:center}
+  details.group .fields{padding:0 20px 20px}
+  .assump{font-size:.82rem;color:var(--muted);margin:2px 0 16px}
+  .results{position:sticky;top:76px}
+  .warn{background:var(--teal-dim);border:1px solid var(--teal);color:var(--text);border-radius:12px;padding:14px 16px;font-size:.9rem;margin-bottom:16px}
+  .warn a{color:var(--teal-deep);font-weight:700}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+  .kpi{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .kpi .k-label{font-size:.8rem;color:var(--muted);margin-bottom:4px}
+  .kpi .k-value{font-size:1.45rem;font-weight:700;line-height:1.2;word-break:break-word}
+  .kpi .k-sub{font-size:.8rem;color:var(--muted);margin-top:2px}
+  .pos{color:var(--green)!important} .neg{color:var(--red)!important} .yel{color:var(--yellow)!important}
+  .lev-card{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+  .lev-title{font-size:1.55rem;font-weight:700;line-height:1.2;letter-spacing:-.01em;margin-bottom:4px}
+  .lev-value{color:var(--teal-deep);font-variant-numeric:tabular-nums}
+  .lev-sub{margin:0 0 14px;font-size:.88rem;color:var(--muted)}
+  .lev-delta{margin:0 0 12px;font-size:.95rem;color:var(--muted)}
+  .lev-delta b{color:var(--teal-deep)}
+  .delta-flag{border:1px solid;border-radius:10px;padding:12px 14px;font-size:.9rem;margin:0 0 14px}
+  .delta-flag b{font-weight:700}
+  .delta-flag.flag-bad{background:#FDECEA;border-color:#E0A49E;color:#7A1A14}
+  .delta-flag.flag-thin{background:#FFF4E0;border-color:#E3C078;color:#664600}
+  .delta-flag.flag-good{background:#E6F4EF;border-color:#97C9B8;color:#0B4A3A}
+  .amber{color:#9A6700!important}
+  .lev-note{margin:14px 0 0;padding-top:12px;border-top:1px dashed var(--line);font-size:.88rem;color:var(--muted)}
+  .lev-note b{color:var(--text)}
+  .lev-barwrap{position:relative}
+  .lev-card .stackbar{background:#EDF1F3;margin-bottom:6px}
+  .lev-tick{position:absolute;top:-4px;bottom:2px;width:2px;background:var(--text);opacity:.55;pointer-events:none}
+  .lev-scale{position:relative;height:20px;font-size:.74rem;color:var(--muted);margin-bottom:10px}
+  .lev-scale span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+  .lev-scale .lev-scale-min{left:0;transform:none}
+  .lev-scale .lev-scale-max{right:0;left:auto;transform:none}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+  .card h3{margin:0 0 10px;font-size:.78rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--teal)}
+  .row{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:.93rem;color:var(--muted)}
+  .row:last-child{border-bottom:none}
+  .row .v{font-weight:600;color:var(--text);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .row.total{border-top:1px solid var(--line);margin-top:4px;padding-top:10px;color:var(--text);font-weight:600}
+  .row.strong{color:var(--text);font-weight:700}
+  .row.strong .v{font-size:1.02rem}
+  .option{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px}
+  .option.best{border-color:var(--yellow);box-shadow:inset 0 0 0 1px var(--yellow)}
+  .option .tag{font-size:.68rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--teal);margin-bottom:6px}
+  .option h3{margin:0 0 12px;font-size:1.15rem}
+  .option .cardwarn{color:#8A5A00;font-size:.88rem;margin-top:12px}
+  .options-head{font-size:1.25rem;margin:0 0 4px}
+  .options-note{color:var(--muted);font-size:.9rem;margin:0 0 16px}
+  table{width:100%;border-collapse:collapse;font-size:.84rem;font-variant-numeric:tabular-nums}
+  th{color:var(--muted);text-align:right;font-weight:600;padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  td{text-align:right;padding:6px 4px;border-bottom:1px solid #EDF1F3;white-space:nowrap}
+  tr.hl td{background:var(--teal-dim);color:var(--text);font-weight:700}
+  .table-note{font-size:.78rem;color:var(--muted);margin:10px 0 0}
+  /* below calculator */
+  .below{margin:6px 0 10px}
+  .below-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  .copied{font-size:.88rem;color:var(--green);font-weight:600}
+  details.send{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 20px;margin-bottom:16px}
+  details.send summary{cursor:pointer;font-weight:700;display:flex;align-items:center;padding:12px 0}
+  details.send .send-body{padding:0 0 20px}
+  details.send p{color:var(--muted);font-size:.92rem;margin:0 0 14px;max-width:46em}
+  .send-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  details.send{scroll-margin-top:84px}
+  .copy-note{font-size:.88rem;color:var(--muted)}
+  .send-summary{background:var(--panel2);border:1px solid #C7DEE3;border-radius:12px;padding:16px 18px;margin:0 0 18px}
+  .send-summary h4{margin:0 0 4px;font-size:1rem}
+  .send-summary .sum-sub{margin:0 0 12px;font-size:.86rem;color:var(--muted)}
+  .sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px}
+  .sum-grid .row{padding:5px 0;font-size:.88rem}
+  .sum-grid .row .v{white-space:normal;overflow-wrap:anywhere}
+  .sum-head{font-size:.72rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);margin:12px 0 4px}
+  .field-error{font-size:.82rem;font-weight:600;color:var(--red);margin:6px 0 0}
+  .inputbox input[aria-invalid=true],.inputbox select[aria-invalid=true]{border-color:var(--red);outline-color:var(--red)}
+  .send-status{font-size:.92rem;margin:14px 0 0}
+  @media (max-width:640px){.sum-grid{grid-template-columns:1fr}}
+  .disclaimer{font-size:.82rem;color:var(--muted);max-width:64em;margin:0 0 8px}
+  section.block{padding:30px 0 6px;border-top:1px solid var(--line);margin-top:30px}
+  section.block h2{font-size:1.6rem;margin:0 0 10px;letter-spacing:-.01em}
+  section.block .sub{color:var(--muted);margin:0 0 18px;max-width:46em}
+  details.faq{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 18px;margin-bottom:10px}
+  details.faq summary{cursor:pointer;font-weight:700;display:flex;align-items:center;padding:10px 0}
+  details.faq p{margin:0 0 16px;font-size:.94rem;color:var(--muted);max-width:54em}
+  .cta{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:32px;margin:34px 0 6px;text-align:left}
+  .cta h2{font-size:clamp(1.5rem,3.4vw,2.1rem);margin:0 0 10px;letter-spacing:-.01em}
+  .cta p{color:var(--muted);margin:0 0 20px;max-width:44em}
+  footer{border-top:1px solid var(--line);padding:22px 0 34px;margin-top:34px;font-size:.86rem;color:var(--muted)}
+  footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+  @media (max-width:900px){
+    .how .cols{grid-template-columns:1fr;gap:24px}
+    .grid{grid-template-columns:1fr}
+    .results{position:static}
+    .steps{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:640px){
+    .wrap{padding:0 16px}
+    .hero{padding:38px 0 26px}
+    nav.site{position:static}
+    nav.site a.navlink{padding:8px 6px;font-size:.86rem}
+    nav.site .btn.small{padding:8px 14px}
+    .tabs{grid-template-columns:1fr 1fr}
+    .tab{padding:13px 14px;min-height:72px}
+    .tab b{font-size:.92rem}.tab span{font-size:.78rem}
+    .fields{grid-template-columns:1fr 1fr;gap:12px}
+    .send-fields{grid-template-columns:1fr}
+    .kpi .k-value{font-size:1.18rem}
+    .lev-seg-amt{display:none}
+    .steps{grid-template-columns:1fr}
+    table{font-size:.72rem}
+    th,td{padding:5px 2px}
+    .cta{padding:24px 20px}
+  }
+  .wordmark{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text);padding:6px 4px;min-height:44px;margin-right:14px}
+  .wordmark .mono{background:var(--teal);color:#fff;font-weight:700;font-size:.95rem;border-radius:9px;padding:9px 10px;letter-spacing:.02em;line-height:1}
+  .wordmark .wm-name{display:block;font-weight:700;font-size:1.02rem;line-height:1.15;color:var(--text)}
+  .wordmark .wm-sub{display:block;font-size:.62rem;font-weight:700;letter-spacing:.42em;color:var(--teal-deep);line-height:1.4}
+  .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+  .lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+  .lane{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .lane b{display:block;margin-bottom:5px;color:var(--text)}
+  .lane p{margin:0;font-size:.9rem;color:var(--muted)}
+  .cta-actions{display:flex;gap:12px;flex-wrap:wrap}
+  footer a{color:var(--teal-deep);font-weight:600}
+  @media (max-width:900px){.lanes{grid-template-columns:1fr 1fr}}
+  @media (max-width:640px){.lanes{grid-template-columns:1fr}.wordmark{margin-right:2px}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<nav class="site" aria-label="Site">
+  <div class="wrap">
+    <a class="wordmark" href="#top" aria-label="Maple and Millwood Consultants">
+      <span class="mono" aria-hidden="true">M&amp;M</span>
+      <span><span class="wm-name">Maple and Millwood</span><span class="wm-sub">CONSULTANTS</span></span>
+    </a>
+    <a class="navlink" href="#calculator">Calculator</a>
+    <a class="navlink" href="#fund">What We Fund</a>
+    <a class="navlink" href="#how">How It Works</a>
+    <a class="navlink" href="#faq">FAQ</a>
+    <span class="spacer"></span>
+    <a class="btn small" href="#tabs">Explore Your Options</a>
+  </div>
+</nav>
+<main class="wrap" id="top">
+  <div class="hero">
+    <p class="label">Maple &amp; Millwood Consultants</p>
+    <h1>Run the numbers. <span class="accent">See your options.</span></h1>
+    <p class="lede">Maple &amp; Millwood funds the full range of investor deal structures — DSCR/Bridge, Seller Carry-Back, Fix &amp; Flip (Hard Money), Morby/Stack Method, Seller Finance, Subject To… — plus middle-market solutions that sit between the banks and hard money, built for the harder-to-fund deals banks decline. Run the numbers on any structure below, then Explore Your Options — we try to get every borrower at least 2–3 options to choose from.</p>
+    <div class="hero-actions">
+      <a class="btn" href="#tabs">Explore Your Options</a>
+    </div>
+  </div>
+
+  <section class="how" id="how">
+    <p class="label">How it works</p>
+    <h2>Financing between the bank and hard money.</h2>
+    <div class="cols">
+      <div>
+        <p>Maple &amp; Millwood advises on and arranges business-purpose financing that sits <b>between traditional bank loans and expensive hard money</b>. We try to get every borrower at least <b>2–3 options</b>, so you can choose the one that fits the deal. This calculator is where you pressure-test a structure before that conversation.</p>
+        <p>The Morby Method/Stack Method tab models a seller-finance-plus-DSCR stack in a single closing: a <b>DSCR loan in first position</b> with a <b>seller note in second position</b>. That is why it shows <b>two DSCR figures</b> — first-lien DSCR, and a combined DSCR that also counts the seller note payment — alongside monthly cash flow, NOI, cap rate, and a full accounting of <b>buyer and seller closing costs</b> so both sides of the table are visible.</p>
+        <p>Every rate, fee, and leverage figure here is an assumption you enter or a modeled example — <b>not a quote</b>, and not a promise that any structure is available on your deal. What actually fits depends on the property, your experience and credit, and current program guidelines. <b>Business-purpose investment property only.</b></p>
+      </div>
+      <aside class="options-card" aria-label="What Maple and Millwood funds">
+        <h3>What We Fund</h3>
+        <ul class="options-list">
+          <li><b>DSCR</b> — up to 80% LTV; 1&ndash;4 units, multifamily, commercial properties, and STRs</li>
+          <li><b>Bridge</b> — up to 80% LTV; 1&ndash;4 unit, multifamily, and commercial; get out of hard money</li>
+          <li><b>Fix &amp; Flip</b> — up to $2M</li>
+          <li><b>Middle Market &amp; Commercial</b> — up to $10M+, including car washes</li>
+          <li><b>Ground-Up Construction</b> — up to 90% of cost for experienced builders</li>
+          <li><b>Seller Carry-Back</b> — up to 90% CLTV with 10% down</li>
+          <li><b>Morby Method / Stack Method</b> — reserved for select, experienced, and qualified borrowers &mdash; not for first-time borrowers</li>
+        </ul>
+        <p class="options-foot">Business-purpose investment loans only.</p>
+      </aside>
+    </div>
+  </section>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Calculator types"></nav>
+
+  <section id="calculator" aria-live="off"></section>
+
+  <div class="below" id="below"></div>
+
+  <p class="disclaimer">Disclaimer: Everything on this page is an estimate for education and illustration only. Maple &amp; Millwood Consultants advises on and arranges financing; this calculator is not a loan offer, approval, rate quote, or commitment to lend, and no figure shown here guarantees financing on any terms. Actual rates, fees, leverage, and eligibility are set in underwriting and depend on the property, appraisal, title, borrower experience and credit, and current program guidelines. Business-purpose investment property only; not for owner-occupied or consumer use. Verify every figure independently before making an offer or signing a contract.</p>
+
+  <section class="block">
+    <p class="label">How to use it</p>
+    <h2>Four steps to a clear answer</h2>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><b>Pick a structure</b><p>Start with DSCR / Bridge for a rental loan or a short-term bridge, compare seller carry-back against seller finance, or open the Morby Method/Stack Method tab for the seller-finance-plus-DSCR stack.</p></div>
+      <div class="step"><div class="n">2</div><b>Try an example</b><p>Load a preset scenario, then change any number — results recalculate instantly, no calculate button.</p></div>
+      <div class="step"><div class="n">3</div><b>Check the fit</b><p>Watch cash to close, monthly cash flow, and DSCR. Your edits stay put when you switch tabs.</p></div>
+      <div class="step"><div class="n">4</div><b>Save the scenario</b><p>Copy these numbers to your notepad or a new tab to save or share this scenario — then send your numbers when you are ready for real options.</p></div>
+    </div>
+  </section>
+
+  <section class="block" id="fund">
+    <h2 class="fund-title">What We Fund</h2>
+    <p class="fund-subhead">Options for the deal in front of you</p>
+    <p class="sub">Business-purpose financing only. Leverage and loan amounts below are &ldquo;up to&rdquo; figures — what fits your deal is set in underwriting, and we try to get every borrower at least 2&ndash;3 options to choose from.</p>
+    <div class="lanes">
+      <div class="lane"><b>DSCR</b><p>Long-term rental loans qualified on the property&rsquo;s cash flow, not personal income — 1&ndash;4 units, multifamily, commercial properties, condos, and short-term rentals (STRs), up to 80% LTV.</p></div>
+      <div class="lane"><b>Bridge</b><p>1&ndash;4 unit, multifamily, and commercial — get out of hard money, refinance expensive short-term debt, or bridge a purchase or cash-out, up to 80% LTV.</p></div>
+      <div class="lane"><b>Fix &amp; Flip</b><p>Purchase plus rehab for 1&ndash;4 unit residential, up to $2M. Fast closes available on select programs.</p></div>
+      <div class="lane"><b>Middle Market &amp; Commercial</b><p>Multifamily (5+ units), mixed-use, retail, industrial, self-storage, car washes, and mobile home &amp; RV parks, up to $10M+ and up to 75% LTV. Seller-carry structures considered.</p></div>
+      <div class="lane"><b>Ground-Up Construction</b><p>Residential new construction financing, up to 90% of cost for experienced builders.</p></div>
+      <div class="lane"><b>Seller Carry-Back</b><p>A first loan with a seller note in second position, up to 90% CLTV with 10% down.</p></div>
+      <div class="lane"><b>Morby Method / Stack Method</b><p>A DSCR loan in first position with a seller note in second. Reserved for select, experienced, and qualified borrowers — not for first-time borrowers.</p></div>
+    </div>
+  </section>
+
+  <section class="block" id="faq">
+    <p class="label">Questions</p>
+    <h2>Before You Run the Numbers</h2>
+    <details class="faq"><summary>What Is This Calculator?</summary>
+      <p>A free deal analyzer from Maple &amp; Millwood Consultants for the business-purpose structures investors actually use: DSCR and Bridge loans, Seller Carry-Back, Fix &amp; Flip, BRRRR, Morby Method/Stack Method, Seller Finance, and Subject To. Enter the price, rent, and loan assumptions, and it works out cash to close, cash flow, DSCR, cap rate, and exit figures instantly.</p></details>
+    <details class="faq"><summary>What Is the Seller-Finance-Plus-DSCR Stack?</summary>
+      <p>It is two transactions in a single closing — the Morby Method/Stack Method, a 100% financing structure, not the up to 90% CLTV Seller Carry-Back structure. A DSCR loan takes first position and the seller holds a note in second position. Short-term transactional capital covers the required down payment during closing and is repaid from the delta — the amount by which the seller carry exceeds the lender-required down payment — before being swapped out for the seller note. The seller gets paid and holds a secured note. Whether that shape fits your deal is something we walk through with the full picture in hand.</p></details>
+    <details class="faq"><summary>What DSCR Does the Calculator Show?</summary>
+      <p>The calculator shows two versions. The first-lien DSCR divides NOI by the DSCR loan payment, which is how the first-position lender looks at the deal. The combined DSCR also counts the seller note payment, which is how the whole stack feels to you each month. In the DSCR / Bridge tab, pick the property type: the 1–4 unit option uses gross rent divided by PITIA, while the 5+ unit and commercial options underwrite on NOI divided by debt service (commercial DSCR usually maxes at 70% LTV, with some 75% LTV options for middle-market deals). Anything under 1.00x is flagged.</p></details>
+    <details class="faq"><summary>Can I Model Subject To and Seller Finance?</summary>
+      <p>Yes. Seller-financed structures have their own tabs: Seller Carry-Back, with a new first loan up to a maximum 75% LTV and the seller holding a note in second position, up to 90% CLTV, with 10% down always; and Seller Finance, where the seller is the lender and there is no first loan at all. The Subject To tab models taking over an existing mortgage at its current rate and balance, including cash to the seller, equity captured, and principal paydown.</p></details>
+    <details class="faq"><summary>What Is the Difference Between DSCR and Bridge?</summary>
+      <p>A DSCR loan is long-term rental financing qualified on the property&rsquo;s cash flow instead of your personal income — purchase, rate-and-term, and cash-out refinance, up to 80% LTV on 1–4 units and multifamily, while commercial usually maxes at 70% LTV, with some 75% LTV options for middle-market deals. A Bridge loan is short-term, usually interest-only, and up to 80% leverage: it buys time on a purchase, a cash-out, or getting out of hard money or a maturing note, with an exit by sale or refinance into a DSCR or other long-term loan. Both live in the DSCR / Bridge tab — use the toggle at the top to switch.</p></details>
+    <details class="faq"><summary>How Are Cap Rate and Cash Flow Calculated?</summary>
+      <p>Effective rent is gross rent adjusted for occupancy or vacancy. NOI is effective rent minus operating expenses. On every tab except Fix &amp; Flip, you can itemize operating expenses or apply a simple expense ratio to effective rent (40% by default; set it to whatever you want). The expense ratio includes taxes, insurance, HOA, and other operating expenses &mdash; a back-of-napkin estimate &mdash; so in ratio mode those are not subtracted again. Cash flow is NOI minus debt service (principal and interest or note payments), and cap rate is annual NOI divided by the purchase price. Each tab shows its line items so you can see exactly how the headline numbers are built.</p></details>
+    <details class="faq"><summary>Is It Really Free?</summary>
+      <p>Yes — free to use with no sign-up. The rates and fees are assumptions you enter for illustration, not quotes, so use the results to screen deals and structure offers, then Explore Your Options to see real options.</p></details>
+    <details class="faq"><summary>How Do I Get Financing for a Deal?</summary>
+      <p>Run the numbers here first to see which structure fits your cash, credit, and the seller&rsquo;s flexibility. From there, Explore Your Options by sending your numbers using the form under the calculator above. We try to get every borrower at least 2&ndash;3 options to choose from. Maple &amp; Millwood advises on and arranges the financing; final pricing and terms are always set in underwriting, subject to appraisal, title, and program guidelines. Business-purpose investment property only.</p></details>
+  </section>
+
+  <section class="cta">
+    <h2>Have a deal worth structuring?</h2>
+    <p>Run your price, rent, cash, and the seller&rsquo;s flexibility through the calculators above — then submit your deal — we try to get every borrower at least 2&ndash;3 real options to choose from.</p>
+    <div class="cta-actions">
+      <a class="btn" href="#sendNumbers">Explore Your Options</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Maple and Millwood Consultants &middot; <a href="mailto:daniel@mapleandmillwood.com">daniel@mapleandmillwood.com</a> &middot; <a href="https://mapleandmillwood.com/">mapleandmillwood.com</a></span>
+    <span>Estimates only — not an offer, approval, or rate quote &middot; Business-purpose investment property only</span>
+  </div>
+</footer>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+function div(a,b){ return b ? a/b : 0; }
+function pmt(loan, ratePct, years){
+  if (loan <= 0 || years <= 0) return 0;
+  var r = ratePct/100/12, n = years*12;
+  if (r === 0) return loan/n;
+  return loan * r / (1 - Math.pow(1+r, -n));
+}
+function pmtMonths(loan, ratePct, months){
+  if (loan <= 0 || months <= 0) return 0;
+  var r = ratePct/100/12;
+  if (r === 0) return loan/months;
+  return loan * r / (1 - Math.pow(1+r, -months));
+}
+function ioPmt(loan, ratePct){ return loan * ratePct/100/12; }
+/* DSCR interest-only period: defaults to 10 years, editable from 0 up
+   to the amortization term. Out-of-range entries are clamped for the
+   math and flagged with a warning. Balance stays at the full loan
+   amount during IO; afterwards the payment amortizes that balance
+   over the remaining amortization term. */
+function clampIoYears(ioPeriod, amort){
+  return Math.min(Math.max(isFinite(ioPeriod) ? ioPeriod : 0, 0),
+    Math.max(isFinite(amort) ? amort : 0, 0));
+}
+function numTrim(v){
+  var s = (isFinite(v) ? v : 0).toFixed(2).replace(/\.?0+$/, "");
+  return s === "-0" ? "0" : s;
+}
+function ioFieldNote(ioPeriod, amort){
+  var y = clampIoYears(ioPeriod, amort), remaining = Math.max(0, amort - y);
+  if (ioPeriod > amort || ioPeriod < 0)
+    return "Clamped to "+numTrim(y)+" years — the interest-only period can run 0 to "+numTrim(amort)+" years (the amortization term).";
+  if (remaining <= 0)
+    return "Interest-only for the full amortization term — full balance due at the end, no amortizing payment after.";
+  return "Defaults to 10 years. Balance stays at the full loan amount, then the payment amortizes over the remaining "+numTrim(remaining)+" years.";
+}
+function ioClampWarning(ioPeriod, amort){
+  var y = clampIoYears(ioPeriod, amort);
+  if (ioPeriod > amort)
+    return "Interest-only period exceeds the "+numTrim(amort)+"-year amortization term — calculations use "+numTrim(y)+" years interest-only (the full term), with the full balance due at the end.";
+  if (ioPeriod < 0)
+    return "Interest-only period can't be negative — calculations use 0 years.";
+  return null;
+}
+function balanceAfter(loan, ratePct, years, monthsPaid){
+  if (loan <= 0) return 0;
+  var r = ratePct/100/12, n = years*12;
+  if (monthsPaid >= n) return 0;
+  if (r === 0) return Math.max(0, loan - (loan/n)*monthsPaid);
+  var p = pmt(loan, ratePct, years);
+  return Math.max(0, loan*Math.pow(1+r,monthsPaid) - p*((Math.pow(1+r,monthsPaid)-1)/r));
+}
+function money(v){
+  if (!isFinite(v)) v = 0;
+  var neg = v < 0, s = "$" + Math.abs(Math.round(v)).toLocaleString("en-US");
+  return neg ? "−" + s : s;
+}
+function pct(v, dp){ return (isFinite(v)?v:0).toFixed(dp == null ? 2 : dp).replace("-","−") + "%"; }
+function pctTrim(v){
+  var t = (isFinite(v)?v:0).toFixed(1);
+  if (t.slice(-2) === ".0") t = t.slice(0,-2);
+  return t.replace("-","−") + "%";
+}
+function xr(v){ return (isFinite(v)?v:0).toFixed(2).replace("-","−") + "x"; }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function cfClass(v){ return v < 0 ? "neg" : "pos"; }
+/* Negative cash left in deal means the refinance returns more than
+   was put in — show it as cash back, not a negative number. */
+function cashLeftFmt(v){ return v < 0 ? money(-v) + " back" : money(v); }
+/* Seller-note payment structures, shared by Seller Carry-Back,
+   Morby Method/Stack Method, and Seller Finance.
+   Principal & Interest: standard amortizing payment — at a 0% rate
+   that is principal-only, balance / amortization months.
+   Principal-Only: payment is balance / amortization months, with no
+   interest in the payment, so the balance falls by the full payment
+   each month. Interest-Only: no principal paydown while interest-only.
+   No Payments to Seller: $0/mo, balance unchanged while no payments
+   are made. Each of these three structures runs for its period
+   (sellerPayPeriod, defaulting to the full balloon/term), then the
+   payment switches to Principal & Interest — see
+   sellerNoteSchedule below. */
+var PAY_OPTIONS = [["pi","Principal & Interest (amortizing)"],
+  ["io","Interest-Only"],["principal","Principal-Only"],
+  ["none","No Payments to Seller"]];
+function payTypeOf(s){
+  return ["pi","io","principal","none"].indexOf(s.sellerPayType) >= 0
+    ? s.sellerPayType : "pi";
+}
+function payTypeLabel(type){
+  return type === "io" ? "interest-only"
+    : type === "principal" ? "principal-only"
+    : type === "none" ? "no payments to seller"
+    : "principal & interest";
+}
+function payTypeNote(s){
+  var type = payTypeOf(s);
+  if (type === "none")
+    return "$0/mo during the no-payments period below — balance unchanged while no payments are made.";
+  if (type === "principal")
+    return "Principal-only during the period below: balance \u00f7 amortization months, no interest in the payment.";
+  if (type === "io")
+    return "Interest only each month during the interest-only period below; no principal paydown while interest-only.";
+  var rate = s.sellerRate != null ? s.sellerRate : s.noteRate;
+  return rate === 0
+    ? "At 0%, Principal & Interest is principal-only: balance \u00f7 amortization months."
+    : "Amortizing principal & interest payment.";
+}
+function sellerNotePayment(balance, ratePct, amortYears, type){
+  if (type === "none") return 0;
+  if (type === "io") return ioPmt(balance, ratePct);
+  if (type === "principal")
+    return amortYears > 0 ? balance/(amortYears*12) : 0;
+  return pmt(balance, ratePct, amortYears);
+}
+function sellerNoteBalance(balance, ratePct, amortYears, monthsPaid, type){
+  if (type === "none" || type === "io") return balance;
+  if (type === "principal"){
+    var pay = amortYears > 0 ? balance/(amortYears*12) : 0;
+    return Math.max(0, balance - pay*monthsPaid);
+  }
+  return balanceAfter(balance, ratePct, amortYears, monthsPaid);
+}
+/* Payment-structure period: Interest-Only, Principal-Only, and No
+   Payments to Seller can run for a set number of years (e.g.
+   interest-only for 2 years), then the payment switches to
+   Principal & Interest amortizing the remaining balance over the
+   remaining amortization term. The period defaults to the full
+   balloon/term, so the structure runs to the balloon exactly as
+   before; it is clamped to 0–balloon years with a warning when an
+   entry falls outside that range. Morby Method has no balloon
+   field, so its period defaults to (and clamps at) the full
+   amortization term. */
+function payTypeTitle(type){
+  return type === "io" ? "Interest-only"
+    : type === "principal" ? "Principal-only"
+    : type === "none" ? "No-payments"
+    : "Principal & interest";
+}
+function sellerNoteSchedule(balance, ratePct, amortYears, type,
+    periodYears, balloonYears, termLabel){
+  var hasPeriod = type !== "pi";
+  var balloon = Math.max(isFinite(balloonYears) ? balloonYears : 0, 0);
+  var raw = isFinite(periodYears) ? periodYears : balloon;
+  var period = hasPeriod ? Math.min(Math.max(raw, 0), balloon) : 0;
+  var during = sellerNotePayment(balance, ratePct, amortYears, type);
+  var balAtPeriod = sellerNoteBalance(balance, ratePct, amortYears,
+    period*12, type);
+  var remainingAmort = Math.max((isFinite(amortYears) ? amortYears : 0) - period, 0);
+  var after = null;
+  if (hasPeriod && period < balloon)
+    after = remainingAmort > 0
+      ? pmt(balAtPeriod, ratePct, remainingAmort)
+      : pmtMonths(balAtPeriod, ratePct, Math.max((balloon-period)*12, 1));
+  /* A 0-year period means Principal & Interest from the start, so
+     the headline payment is the after-period payment. */
+  var payment = (hasPeriod && period <= 0 && after != null) ? after : during;
+  function balanceAt(months){
+    if (!hasPeriod || months <= period*12)
+      return sellerNoteBalance(balance, ratePct, amortYears, months, type);
+    if (remainingAmort > 0)
+      return balanceAfter(balAtPeriod, ratePct, remainingAmort,
+        months - period*12);
+    return balanceAfter(balAtPeriod, ratePct,
+      Math.max(balloon - period, 1/12), months - period*12);
+  }
+  var warning = null;
+  if (hasPeriod && raw > balloon)
+    warning = payTypeTitle(type)+" period exceeds the "+numTrim(balloon)+
+      "-year "+termLabel+" — calculations use "+numTrim(period)+
+      " years (the full term), so the payment stays "+payTypeLabel(type)+
+      " until the end of the term.";
+  else if (hasPeriod && raw < 0)
+    warning = payTypeTitle(type)+" period can't be negative — "+
+      "calculations use 0 years, so the payment is principal & interest "+
+      "from the start.";
+  return {type:type, hasPeriod:hasPeriod, period:period, rawPeriod:raw,
+    balloonYears:balloon, during:during, after:after, payment:payment,
+    hasAfter:after != null && period > 0,
+    balAtPeriod:balAtPeriod, remainingAmort:remainingAmort,
+    balloonBalance:balanceAt(balloon*12), balanceAt:balanceAt,
+    warning:warning};
+}
+/* Row labels: "interest-only, first 2 yrs" while a shorter period
+   runs, plain structure label when it runs the full term. */
+function duringLabel(sched){
+  if (sched.hasPeriod && sched.period <= 0 && sched.after != null)
+    return "principal & interest";
+  return payTypeLabel(sched.type) +
+    (sched.hasAfter ? ", first "+numTrim(sched.period)+" yrs" : "");
+}
+function afterLabel(sched){
+  return "after "+payTypeLabel(sched.type)+" period";
+}
+/* The period input, shown only for Interest-Only / Principal-Only /
+   No Payments. balloonKey/amortKey name the tab's term and
+   amortization fields; extraShowIf gates it further (Subject To
+   hybrid toggle). */
+function payPeriodField(balloonKey, amortKey, termLabel, extraShowIf){
+  return {key:"sellerPayPeriod",unit:"yrs",
+    label:"Payment period (years)",
+    labelIf:function(s){ return payTypeTitle(payTypeOf(s))+" period (years)"; },
+    showIf:function(s){
+      return payTypeOf(s) !== "pi" && (!extraShowIf || extraShowIf(s));
+    },
+    noteIf:function(s){
+      var type = payTypeOf(s), balloon = s[balloonKey];
+      var sched = sellerNoteSchedule(0, 0, s[amortKey], type,
+        s.sellerPayPeriod, balloon, termLabel);
+      if (sched.rawPeriod > balloon || sched.rawPeriod < 0)
+        return "Clamped to "+numTrim(sched.period)+" years — the "+
+          payTypeLabel(type)+" period can run 0 to "+numTrim(balloon)+
+          " years (the "+termLabel+").";
+      if (sched.period <= 0)
+        return "0 years — principal & interest from the start. "+
+          "Enter e.g. 2 for "+payTypeLabel(type)+" for the first 2 years.";
+      if (sched.hasAfter)
+        return payTypeTitle(type)+" for "+numTrim(sched.period)+
+          " years, then principal & interest on the remaining balance "+
+          "over the remaining "+numTrim(sched.remainingAmort)+
+          " years of amortization.";
+      return "Runs the full "+termLabel+" — the payment stays "+
+        payTypeLabel(type)+" to the end. Set fewer years (e.g. 2) to "+
+        "switch to principal & interest after that.";
+    }};
+}
+var SELLER_WARN = 'Heads up: a seller carry over 15% sits outside the standard structure. Bring the full picture to Maple &amp; Millwood and we will walk through whether the shape can work — <a href="#sendNumbers">Explore Your Options</a> to start that conversation.';
+
+/* Fix & Flip: 100% purchase + 100% rehab requires 10+ successful deals
+   and 720+ credit; experience/credit lock at those minimums while
+   funding stays at 100/100. */
+function flipFull(s){ return Number(s.purchFin) === 100 && Number(s.rehabFin) === 100; }
+function enforceFlip(s){
+  if (["0","1-2","3-5","6-9","10plus"].indexOf(s.experience) < 0) s.experience = "3-5";
+  if (["below-620","620-659","660-679","680-699","700-719","720-739","740plus"]
+      .indexOf(s.creditScore) < 0) s.creditScore = "700-719";
+  if (flipFull(s)){ s.experience = "10plus"; s.creditScore = "720-739"; }
+}
+var F = function(key,label,unit){ return {key:key,label:label,unit:unit||"$"}; };
+var C = function(key,label,rerender){ return {key:key,label:label,type:"checkbox",rerender:!!rerender}; };
+var SEL = function(key,label,options,rerender){ return {key:key,label:label,type:"select",options:options,rerender:!!rerender}; };
+
+/* Expense method, shared by every calculator except Fix & Flip:
+   itemize the operating expenses, or apply a simple expense ratio
+   to effective rental income for a faster run. The ratio defaults
+   to 40% on every tab (user-editable) and INCLUDES taxes,
+   insurance, HOA, and other operating expenses — a back-of-napkin
+   estimate. In ratio mode the separate taxes / insurance / HOA
+   operating inputs are hidden and excluded from NOI / cash-flow
+   math (NOI = effective income x (1 - ratio); cash flow = NOI -
+   principal & interest / note payments only), so nothing is
+   double-counted. Sole exception: the 1-4 unit lender DSCR
+   (gross rent / PITIA) still uses the taxes / insurance / HOA
+   inputs for PITIA only, labelled as such. BRRRR taxes/insurance
+   stay visible because they also drive hold-period carrying
+   costs; they are not subtracted again in rental-phase ratio mode. */
+var EXP_OPTIONS = [["itemize","Itemize expenses"],["ratio","Expense ratio"]];
+function expToggle(key){
+  return {key:key,label:"Expense method",type:"segmented",wide:true,
+    options:EXP_OPTIONS};
+}
+function expRatioField(key, modeKey, label, noteIf){
+  return {key:key,label:label,unit:"%",wide:true,
+    showIf:function(s){ return s[modeKey] === "ratio"; },noteIf:noteIf};
+}
+function expItem(field, modeKey){
+  field.showIf = function(s){ return s[modeKey] !== "ratio"; };
+  return field;
+}
+/* Dynamic hint under a ratio input: "40% of $3,135 effective rent =
+   $1,254/mo" plus the tab's basis / no-double-counting note. */
+function expRatioNote(ratioKey, effFn, basis, per, tail){
+  return function(s){
+    var eff = effFn(s);
+    return numTrim(s[ratioKey])+"% of "+money(eff)+" "+basis+" = "+
+      money(s[ratioKey]/100*eff)+per+". "+tail;
+  };
+}
+function occEff(s){ return s.rent*s.occupancy/100; }
+function vacEff(s){ return s.rent*(1 - s.vacancy/100); }
+
+var STATES = [["AL","Alabama"],["AK","Alaska"],["AZ","Arizona"],["AR","Arkansas"],["CA","California"],
+["CO","Colorado"],["CT","Connecticut"],["DE","Delaware"],["DC","District of Columbia"],["FL","Florida"],
+["GA","Georgia"],["HI","Hawaii"],["ID","Idaho"],["IL","Illinois"],["IN","Indiana"],["IA","Iowa"],
+["KS","Kansas"],["KY","Kentucky"],["LA","Louisiana"],["ME","Maine"],["MD","Maryland"],
+["MA","Massachusetts"],["MI","Michigan"],["MN","Minnesota"],["MS","Mississippi"],["MO","Missouri"],
+["MT","Montana"],["NE","Nebraska"],["NV","Nevada"],["NH","New Hampshire"],["NJ","New Jersey"],
+["NM","New Mexico"],["NY","New York"],["NC","North Carolina"],["ND","North Dakota"],["OH","Ohio"],
+["OK","Oklahoma"],["OR","Oregon"],["PA","Pennsylvania"],["RI","Rhode Island"],["SC","South Carolina"],
+["SD","South Dakota"],["TN","Tennessee"],["TX","Texas"],["UT","Utah"],["VT","Vermont"],
+["VA","Virginia"],["WA","Washington"],["WV","West Virginia"],["WI","Wisconsin"],["WY","Wyoming"]];
+
+/* ---------- DSCR / Bridge sub-calculators ---------- */
+var DSCR_INTRO = "<b>Qualified on the property's cash flow, not your personal income.</b> DSCR loans cover 1–4 units, condos, short-term rentals, and small multifamily — purchase, rate-and-term refinance, and cash-out refinance, up to 80% LTV. Common refi angles: getting out of hard money, an ARM adjusting, or a balloon / maturing note coming due. Itemize operating expenses, or switch to a simple expense ratio (% of effective rent) to run the numbers faster. Estimates only — the rate below is an assumption you enter, not a quote.";
+var BRIDGE_INTRO = "<b>Short-term bridge financing, up to 80% leverage</b> — purchase, refinance, cash-out, or getting out of hard money and maturing notes. Interest-only payments, fast closes available on select programs, and an exit by sale or refinance into a DSCR or other long-term loan. If the property is rented during the bridge, itemize operating expenses or switch to a simple expense ratio (% of rent). Estimates only — the rate and points below are assumptions you enter, not a quote.";
+var MF_INTRO = "<b>5+ unit multifamily underwrites on NOI, not gross rent.</b> Gross potential rent, less vacancy, plus other income gives effective gross income (EGI); operating expenses come out to reach NOI, and DSCR is NOI divided by annual debt service. Start with a simple expense ratio, or itemize the expenses. DSCR financing up to 80% LTV on multifamily. Estimates only — the rate below is an assumption you enter, not a quote.";
+var COM_INTRO = "<b>Commercial DSCR underwrites on NOI.</b> Gross rent, less vacancy, plus other income gives effective gross income (EGI); operating expenses come out to reach NOI, and DSCR is NOI divided by annual debt service. Start with a simple expense ratio, or itemize the expenses. <b>DSCR up to 70% LTV on commercial.</b> Estimates only — the rate below is an assumption you enter, not a quote.";
+
+var DSCR_DEFAULTS = {d_scenario:"purchase",d_price:300000,d_existing:0,d_ltv:80,
+  d_rate:7.5,d_amort:30,d_io:false,d_ioPeriod:10,
+  d_rent:3300,d_taxes:375,d_insurance:250,d_hoa:0,
+  d_vacancy:5,d_expMode:"itemize",d_expRatio:40,
+  d_management:8,d_maintenance:150,d_capex:100,
+  d_closingPct:2,d_origination:1};
+var BRIDGE_DEFAULTS = {b_scenario:"refi",b_price:350000,b_payoff:210000,b_ltv:75,
+  b_rate:10.5,b_points:2,b_term:12,b_io:true,b_closingPct:2,
+  b_rent:3400,b_tih:625,b_expMode:"itemize",b_expRatio:40,b_expenses:0,
+  b_exit:400000,b_exitCosts:6};
+/* 5+ units (m_) and commercial (c_) keep their own inputs, so switching
+   property type never overwrites another type's numbers. */
+var MF_DEFAULTS = {m_scenario:"purchase",m_units:12,m_price:1200000,m_existing:0,
+  m_rentUnit:1250,m_otherIncome:6000,m_vacancy:5,
+  m_expMode:"ratio",m_expRatio:40,
+  m_taxes:18000,m_insurance:9000,m_utilities:7200,m_repairs:9000,
+  m_management:6,m_payroll:12000,m_otherExp:4800,
+  m_ltv:75,m_rate:7.5,m_amort:30,m_io:false,m_ioPeriod:10,
+  m_closingPct:2,m_origination:1};
+var COM_DEFAULTS = {c_scenario:"purchase",c_price:2000000,c_existing:0,c_sqft:0,
+  c_rent:20000,c_otherIncome:0,c_vacancy:5,
+  c_expMode:"ratio",c_expRatio:40,
+  c_taxes:24000,c_insurance:9000,c_utilities:6000,c_repairs:6000,
+  c_management:5,c_payroll:6000,c_otherExp:6000,
+  c_ltv:70,c_rate:7.75,c_amort:25,c_io:false,c_ioPeriod:10,
+  c_closingPct:2,c_origination:1};
+
+var DSCR_GROUPS = [
+  {title:"Scenario & loan",fields:[
+    SEL("d_scenario","Scenario",[["purchase","Purchase"],["cashout","Cash-out refi"],
+      ["rateterm","Rate-and-term refi"]],true),
+    F("d_price","Purchase price / value"),
+    {key:"d_existing",label:"Existing loan balance",unit:"$",
+      showIf:function(s){ return s.d_scenario !== "purchase"; }},
+    F("d_ltv","LTV","%"),F("d_rate","Rate assumption","%"),
+    F("d_amort","Amortization","yrs"),
+    C("d_io","Interest-only",true),
+    {key:"d_ioPeriod",label:"Interest-only period (years)",unit:"yrs",
+      showIf:function(s){ return s.d_io; },
+      noteIf:function(s){ return ioFieldNote(s.d_ioPeriod, s.d_amort); }}]},
+  {title:"Income & expenses",fields:[F("d_rent","Monthly rent"),
+    F("d_vacancy","Vacancy","%"),
+    expItem(F("d_taxes","Monthly taxes"),"d_expMode"),
+    expItem(F("d_insurance","Monthly insurance"),"d_expMode"),
+    expItem(F("d_hoa","HOA","$/mo"),"d_expMode"),
+    expToggle("d_expMode"),
+    expRatioField("d_expRatio","d_expMode","Expense ratio (% of effective rent)",
+      expRatioNote("d_expRatio",
+        function(s){ return s.d_rent*(1 - s.d_vacancy/100); },
+        "effective rent","/mo",
+        "Expense ratio includes taxes, insurance and operating expenses — back-of-napkin estimate. HOA is included too, so the taxes, insurance, and HOA inputs are hidden in this mode and aren't subtracted again — they only feed the lender DSCR (gross rent ÷ PITIA) below. Switch to Itemize to edit them.")),
+    expItem(F("d_management","Management (% of rent)","%"),"d_expMode"),
+    expItem(F("d_maintenance","Maintenance","$/mo"),"d_expMode"),
+    expItem(F("d_capex","CapEx","$/mo"),"d_expMode")]},
+  {title:"Closing costs",fields:[F("d_closingPct","Closing costs (% of price / value)","%"),
+    F("d_origination","Origination (% of loan)","%")]}
+];
+var BRIDGE_GROUPS = [
+  {title:"Scenario & loan",fields:[
+    SEL("b_scenario","Scenario",[["refi","Refinance"],["purchase","Purchase"],
+      ["cashout","Cash-out refi"]],true),
+    F("b_price","Property value / price"),
+    {key:"b_payoff",label:"Existing loan payoff",unit:"$",
+      showIf:function(s){ return s.b_scenario !== "purchase"; }},
+    F("b_ltv","LTV","%"),F("b_rate","Rate assumption","%"),
+    F("b_points","Points (% of loan)","%"),F("b_term","Term","mos"),
+    {key:"b_io",label:"Interest-only (uncheck = amortizing over 30 yrs)",
+      type:"checkbox",wide:true}]},
+  {title:"Costs & carry",fields:[F("b_closingPct","Closing costs (% of value / price)","%"),
+    F("b_rent","Monthly rent (optional)"),
+    expItem(F("b_tih","Monthly taxes + insurance + HOA","$/mo"),"b_expMode"),
+    expToggle("b_expMode"),
+    expRatioField("b_expRatio","b_expMode","Expense ratio (% of rent)",
+      expRatioNote("b_expRatio",function(s){ return s.b_rent; },"rent","/mo",
+        "Expense ratio includes taxes, insurance and operating expenses — back-of-napkin estimate. HOA is included too, so the taxes + insurance + HOA input is hidden in this mode and isn't subtracted again.")),
+    expItem(F("b_expenses","Other monthly operating expenses","$/mo"),"b_expMode")]},
+  {title:"Exit",fields:[F("b_exit","Exit value / ARV"),
+    F("b_exitCosts","Exit costs — selling or refi (% of exit value)","%")]}
+];
+
+function noiGroups(p, commercial){
+  var income = commercial
+    ? [F(p+"_rent","Gross rent","$/mo"),F(p+"_otherIncome","Other income","$/yr"),
+       F(p+"_vacancy","Vacancy","%"),
+       {key:p+"_sqft",label:"Square feet (optional)",unit:"sq ft"}]
+    : [F(p+"_units","Units","units"),F(p+"_rentUnit","Avg rent / unit","$/mo"),
+       F(p+"_otherIncome","Other income","$/yr"),F(p+"_vacancy","Vacancy","%")];
+  function item(key,label,unit){
+    return {key:p+"_"+key,label:label,unit:unit||"$/yr",
+      showIf:function(s){ return s[p+"_expMode"] !== "ratio"; }};
+  }
+  return [
+    {title:"Scenario & loan",fields:[
+      SEL(p+"_scenario","Scenario",[["purchase","Purchase"],["refi","Refinance"]],true),
+      F(p+"_price","Purchase price / value"),
+      {key:p+"_existing",label:"Existing loan balance",unit:"$",
+        showIf:function(s){ return s[p+"_scenario"] !== "purchase"; }},
+      F(p+"_ltv","LTV","%"),F(p+"_rate","Rate assumption","%"),
+      F(p+"_amort","Amortization","yrs"),
+      C(p+"_io","Interest-only",true),
+      {key:p+"_ioPeriod",label:"Interest-only period (years)",unit:"yrs",
+        showIf:function(s){ return s[p+"_io"]; },
+        noteIf:function(s){ return ioFieldNote(s[p+"_ioPeriod"], s[p+"_amort"]); }}]},
+    {title: commercial ? "Income" : "Property & income",fields:income},
+    {title:"Operating expenses",fields:[
+      expToggle(p+"_expMode"),
+      expRatioField(p+"_expRatio",p+"_expMode","Expense ratio (% of EGI)",
+        expRatioNote(p+"_expRatio",function(s){
+          var gpr = commercial ? s.c_rent*12 : s.m_units*s.m_rentUnit*12;
+          return gpr*(1 - s[p+"_vacancy"]/100) + s[p+"_otherIncome"];
+        },"EGI","/yr",
+        "Expense ratio includes taxes, insurance and operating expenses — back-of-napkin estimate. HOA and other operating expenses are included too; debt service is principal & interest only, so nothing is double-counted.")),
+      item("taxes","Taxes"),item("insurance","Insurance"),
+      item("utilities","Utilities"),item("repairs","Repairs & maintenance"),
+      item("management","Management (% of EGI)","%"),
+      item("payroll","Payroll"),item("otherExp","Other expenses")]},
+    {title:"Closing costs",fields:[F(p+"_closingPct","Closing costs (% of price / value)","%"),
+      F(p+"_origination","Origination (% of loan)","%")]}
+  ];
+}
+var MF_GROUPS = noiGroups("m", false);
+var COM_GROUPS = noiGroups("c", true);
+
+function dscrPreset(over){ return Object.assign({}, DSCR_DEFAULTS, over||{}); }
+function mfPreset(over){ return Object.assign({}, MF_DEFAULTS, over||{}); }
+function comPreset(over){ return Object.assign({}, COM_DEFAULTS, over||{}); }
+function bridgePreset(over){ return Object.assign({}, BRIDGE_DEFAULTS, over||{}); }
+var DSCR_PRESETS = [
+  ["Purchase 80%", dscrPreset()],
+  ["Cash-Out Refi", dscrPreset({d_scenario:"cashout",d_price:350000,d_existing:180000,d_ltv:75,d_rent:3300})],
+  ["Rate-and-Term Refi", dscrPreset({d_scenario:"rateterm",d_price:350000,d_existing:230000,d_ltv:70,d_rent:3300})]
+];
+var MF_PRESETS = [
+  ["12-Unit Purchase", mfPreset()],
+  ["Value-Add", mfPreset({m_price:950000,m_rentUnit:1100,m_vacancy:8,m_expRatio:40,m_ltv:75})],
+  ["Cash-Out Refi", mfPreset({m_scenario:"refi",m_price:1400000,m_existing:700000,m_ltv:70})]
+];
+var COM_PRESETS = [
+  ["Retail/Office Purchase", comPreset()],
+  ["Industrial", comPreset({c_price:3000000,c_rent:24000,c_vacancy:3,c_expRatio:40,c_ltv:65,c_rate:7.5,c_amort:25})],
+  ["Cash-Out Refi", comPreset({c_scenario:"refi",c_price:2500000,c_existing:1000000,c_ltv:65,c_rent:22000})]
+];
+var BRIDGE_PRESETS = [
+  ["Get Out of Hard Money", bridgePreset()],
+  ["Bridge Purchase", bridgePreset({b_scenario:"purchase",b_price:300000,b_ltv:80,b_rate:10.5,b_points:2,b_term:12,b_rent:0,b_exit:375000})],
+  ["Cash-Out Bridge", bridgePreset({b_scenario:"cashout",b_price:400000,b_payoff:200000,b_ltv:75,b_rent:3700,b_exit:425000})]
+];
+
+function computeDscr(s){
+  var purchase = s.d_scenario === "purchase";
+  var cashout = s.d_scenario === "cashout";
+  var loan = s.d_ltv/100*s.d_price;
+  var down = s.d_price - loan;
+  var closingD = s.d_closingPct/100*s.d_price;
+  var origD = s.d_origination/100*loan;
+  var cashClose = down + closingD + origD;
+  var netRefi = loan - s.d_existing - closingD - origD;
+  var ioYears = clampIoYears(s.d_ioPeriod, s.d_amort);
+  var ioRemaining = Math.max(0, s.d_amort - ioYears);
+  var pi = s.d_io ? ioPmt(loan, s.d_rate) : pmt(loan, s.d_rate, s.d_amort);
+  var postIoPmt = ioRemaining > 0 ? pmt(loan, s.d_rate, ioRemaining) : null;
+  var tih = s.d_taxes + s.d_insurance + s.d_hoa;
+  var pitia = pi + tih;
+  var postPitia = postIoPmt == null ? null : postIoPmt + tih;
+  var effRent = s.d_rent*(1 - s.d_vacancy/100);
+  var ratioMode = s.d_expMode === "ratio";
+  var opex = ratioMode ? s.d_expRatio/100*effRent
+    : s.d_management/100*s.d_rent + s.d_maintenance + s.d_capex;
+  var noi = effRent - opex;
+  /* Ratio mode: taxes/insurance/HOA are inside the ratio, so cash
+     flow subtracts principal & interest only. PITIA is kept solely
+     for the lender DSCR (gross rent / PITIA). */
+  var cf = ratioMode ? noi - pi : noi - pitia;
+  var postCf = postIoPmt == null ? null
+    : ratioMode ? noi - postIoPmt : noi - postPitia;
+  var dscr = div(s.d_rent, pitia);
+  var postDscr = postPitia == null ? null : div(s.d_rent, postPitia);
+  var warnings = [];
+  if (s.d_io){
+    var ioWarn = ioClampWarning(s.d_ioPeriod, s.d_amort);
+    if (ioWarn) warnings.push(ioWarn);
+    else if (ioRemaining <= 0) warnings.push("Interest-only for the full "+numTrim(s.d_amort)+"-year amortization term — the full loan balance is due at the end, with no amortizing payment after the interest-only period.");
+    if (postDscr != null && postDscr < 1 && dscr >= 1)
+      warnings.push("After the "+numTrim(ioYears)+"-year interest-only period the payment steps up and DSCR falls to "+xr(postDscr)+" — below 1.00x at today's rent. Plan for the higher payment, a refinance, or rent growth before the interest-only period ends.");
+  }
+  if (s.d_ltv > 80) warnings.push("DSCR loans go up to 80% LTV — lower the LTV to model a standard DSCR structure, or <a href=\"#sendNumbers\">Explore Your Options</a> and we will look at what fits.");
+  if (dscr < 1) warnings.push("Below 1.00x DSCR — most DSCR programs need 1.00x or higher. A lower LTV, a rate buydown, or a seller carry behind the first loan can change the picture.");
+  var cashKpi;
+  if (purchase) cashKpi = {label:"Cash to close", value:money(cashClose), sub:"down payment + closing + origination"};
+  else if (cashout) cashKpi = {label:"Cash out", value:money(netRefi), sub:"after payoff and costs"};
+  else if (netRefi > 0) cashKpi = {label:"Cash back", value:money(netRefi), sub:"after payoff and costs"};
+  else cashKpi = {label:"Cash to close", value:money(-netRefi), sub:"payoff and costs above the new loan"};
+  var loanRows = purchase ? [
+      ["Purchase price",money(s.d_price)],
+      ["Loan amount ("+pct(s.d_ltv,1)+" LTV)",money(loan)],
+      ["Down payment",money(down)],
+      ["Closing costs ("+pct(s.d_closingPct,1)+" of price)",money(closingD)],
+      ["Origination ("+pct(s.d_origination,1)+" of loan)",money(origD)],
+      ["Cash to close",money(cashClose),"total"]
+    ] : [
+      ["Property value",money(s.d_price)],
+      ["New loan amount ("+pct(s.d_ltv,1)+" LTV)",money(loan)],
+      ["Equity after refinance",money(down)],
+      ["Existing loan payoff","−"+money(s.d_existing)],
+      ["Closing costs ("+pct(s.d_closingPct,1)+" of value)","−"+money(closingD)],
+      ["Origination ("+pct(s.d_origination,1)+" of loan)","−"+money(origD)],
+      [netRefi >= 0 ? "Cash out at closing" : "Cash in at closing",money(Math.abs(netRefi)),"total"]
+    ];
+  var opsRows = [
+      ["Gross rent",money(s.d_rent)],
+      ["Effective rent (after "+pct(s.d_vacancy,0)+" vacancy)",money(effRent)],
+      [ratioMode
+        ? "Operating expenses ("+numTrim(s.d_expRatio)+"% of effective rent)"
+        : "Operating expenses (management, maintenance, CapEx)","−"+money(opex)],
+      ["NOI",money(noi)],
+      ratioMode
+        ? ["Principal & interest"+(s.d_io ? " (during interest-only)" : ""),"−"+money(pi)]
+        : ["PITIA"+(s.d_io ? " (during interest-only)" : ""),"−"+money(pitia)],
+      ["Cash flow"+(s.d_io ? " (during interest-only)" : ""),money(cf),"total"],
+      ["Annual cash flow"+(s.d_io ? " (during interest-only)" : ""),money(cf*12)]
+    ];
+  if (purchase) opsRows.push(["Cash-on-cash return"+(s.d_io ? " (during interest-only)" : ""),pct(div(cf*12,cashClose)*100,1)]);
+  opsRows.push(["Cap rate",pct(div(noi*12,s.d_price)*100)]);
+  opsRows.push(["DSCR (rent ÷ PITIA)"+(s.d_io ? " — during interest-only" : ""),xr(dscr)]);
+  if (ratioMode){
+    var beDenom = (1 - s.d_expRatio/100)*(1 - s.d_vacancy/100);
+    opsRows.push(["Break-even rent (cash flow = $0 at "+numTrim(s.d_expRatio)+"% expense ratio)"+(s.d_io ? " during interest-only" : ""),
+      beDenom > 0 ? money(pi/beDenom) : "—"]);
+  } else
+    opsRows.push(["Break-even rent (= PITIA)"+(s.d_io ? " during interest-only" : ""),money(pitia)]);
+  if (s.d_io){
+    opsRows.push(["Cash flow after interest-only period",
+      postCf == null ? "— full balance due" : money(postCf)+"/mo"]);
+    opsRows.push(["DSCR after interest-only period (rent ÷ PITIA)",
+      postDscr == null ? "—" : xr(postDscr)]);
+    if (postPitia != null && !ratioMode)
+      opsRows.push(["Break-even rent after interest-only period",money(postPitia)]);
+  }
+  return { warnings:warnings,
+    footnote:"DSCR here is gross rent ÷ PITIA, the definition most DSCR programs use."+(ratioMode ? " Expense ratio includes taxes, insurance and operating expenses — back-of-napkin estimate. Cash flow is NOI minus principal & interest only — taxes, insurance, and HOA are inside the ratio and aren't subtracted again; PITIA (using your taxes / insurance / HOA inputs, editable in Itemize mode) is used for the lender DSCR only." : " Cash flow is NOI (after vacancy and operating expenses) minus PITIA.")+(s.d_io ? " Headline DSCR and cash flow are during the "+numTrim(ioYears)+"-year interest-only period; after it, the full balance amortizes over the remaining "+numTrim(ioRemaining)+" years." : "")+" Rate is your assumption for illustration, not a quote.",
+    kpis:[
+      {label:"Loan amount", value:money(loan), sub:pct(s.d_ltv,1)+" LTV"},
+      {label:"DSCR", value:xr(dscr), cls:"yel",
+        sub:s.d_io ? "during interest-only · gross rent ÷ PITIA" : "gross rent ÷ PITIA"},
+      {label:"Cash flow", value:money(cf)+"/mo", cls:cfClass(cf),
+        sub:s.d_io ? "during interest-only"+(postCf == null ? "" : " · "+money(postCf)+"/mo after") : ""},
+      cashKpi
+    ],
+    cards:[
+      {title: purchase ? "Loan & cash to close" : "Loan & refinance proceeds", rows:loanRows},
+      {title:"Monthly payment", rows:[
+        ["Principal & interest"+(s.d_io ? " (interest-only, "+numTrim(ioYears)+" yrs)" : " ("+numTrim(s.d_amort)+"-yr amortization)"),money(pi)],
+        ...(s.d_io ? [
+          ["Payment after interest-only period"+(ioRemaining > 0 ? " (amortizes over remaining "+numTrim(ioRemaining)+" yrs)" : ""),
+            postIoPmt == null ? "— full balance due" : money(postIoPmt)],
+          ["Balance at end of interest-only period",money(loan)]
+        ] : []),
+        [ratioMode ? "Taxes + insurance + HOA (for lender DSCR only — inside expense ratio)" : "Taxes + insurance + HOA",money(tih)],
+        [(ratioMode ? "PITIA (for lender DSCR only)" : "PITIA")+(s.d_io ? " (during interest-only)" : ""),money(pitia),"total"],
+        ...(s.d_io && postPitia != null ? [[ratioMode ? "PITIA after interest-only period (for lender DSCR only)" : "PITIA after interest-only period",money(postPitia)]] : [])
+      ]},
+      {title:"Income & returns", rows:opsRows}
+    ]};
+}
+
+/* NOI-based DSCR for 5+ units (prefix "m") and commercial (prefix "c"). */
+function computeNoiDscr(s, p, commercial){
+  var purchase = s[p+"_scenario"] === "purchase";
+  var price = s[p+"_price"];
+  var gpr = commercial ? s.c_rent*12 : s.m_units*s.m_rentUnit*12;
+  var vacancyLoss = gpr*s[p+"_vacancy"]/100;
+  var egi = gpr - vacancyLoss + s[p+"_otherIncome"];
+  var itemize = s[p+"_expMode"] !== "ratio";
+  var mgmtD = s[p+"_management"]/100*egi;
+  var expenses = itemize
+    ? s[p+"_taxes"] + s[p+"_insurance"] + s[p+"_utilities"] + s[p+"_repairs"]
+      + mgmtD + s[p+"_payroll"] + s[p+"_otherExp"]
+    : s[p+"_expRatio"]/100*egi;
+  var noi = egi - expenses;
+  var capRate = div(noi, price)*100;
+  var loan = s[p+"_ltv"]/100*price;
+  var down = price - loan;
+  var closingD = s[p+"_closingPct"]/100*price;
+  var origD = s[p+"_origination"]/100*loan;
+  var cashClose = down + closingD + origD;
+  var netRefi = loan - s[p+"_existing"] - closingD - origD;
+  var ioYears = clampIoYears(s[p+"_ioPeriod"], s[p+"_amort"]);
+  var ioRemaining = Math.max(0, s[p+"_amort"] - ioYears);
+  var payment = s[p+"_io"] ? ioPmt(loan, s[p+"_rate"])
+    : pmt(loan, s[p+"_rate"], s[p+"_amort"]);
+  var postIoPmt = ioRemaining > 0 ? pmt(loan, s[p+"_rate"], ioRemaining) : null;
+  var annualDebt = payment*12;
+  var postAnnualDebt = postIoPmt == null ? null : postIoPmt*12;
+  var dscr = div(noi, annualDebt);
+  var postDscr = postAnnualDebt == null ? null : div(noi, postAnnualDebt);
+  var debtYield = div(noi, loan)*100;
+  var cfMo = noi/12 - payment;
+  var postCfMo = postIoPmt == null ? null : noi/12 - postIoPmt;
+  var maxLtv = commercial ? 70 : 80;
+  var warnings = [];
+  if (s[p+"_ltv"] > maxLtv) warnings.push(commercial
+    ? "Commercial DSCRs <strong><em>usually</em></strong> max at 70% LTV but you can model any LTV you like in our calculator. We do have some 75% options for middle market deals, click here to <a href=\"#sendNumbers\">Explore Your Options</a> and we will see if it fits."
+    : "Multifamily DSCR goes up to 80% LTV — lower the LTV to model a standard DSCR structure, or <a href=\"#sendNumbers\">Explore Your Options</a> and we will look at what fits.");
+  if (!commercial && s.m_units < 5) warnings.push("Under 5 units underwrites as 1–4 unit residential — switch the property type above to 1–4 Units for the rent ÷ PITIA breakdown.");
+  if (dscr < 1) warnings.push("Below 1.00x DSCR — most DSCR programs need 1.00x or higher. A lower LTV, a rate buydown, or higher NOI can change the picture.");
+  if (s[p+"_io"]){
+    var ioWarn = ioClampWarning(s[p+"_ioPeriod"], s[p+"_amort"]);
+    if (ioWarn) warnings.push(ioWarn);
+    else if (ioRemaining <= 0) warnings.push("Interest-only for the full "+numTrim(s[p+"_amort"])+"-year amortization term — the full loan balance is due at the end, with no amortizing payment after the interest-only period.");
+    if (postDscr != null && postDscr < 1 && dscr >= 1)
+      warnings.push("After the "+numTrim(ioYears)+"-year interest-only period the payment steps up and DSCR falls to "+xr(postDscr)+" — below 1.00x at today's NOI. Plan for the higher payment, a refinance, or NOI growth before the interest-only period ends.");
+  }
+  var cashKpi = purchase
+    ? {label:"Cash to close", value:money(cashClose), sub:"down payment + closing + origination"}
+    : netRefi >= 0
+      ? {label:"Cash out", value:money(netRefi), sub:"after payoff and costs"}
+      : {label:"Cash to close", value:money(-netRefi), sub:"payoff and costs above the new loan"};
+  var incomeRows = [
+      ["Gross potential rent (GPR)",money(gpr)],
+      ["Vacancy ("+pct(s[p+"_vacancy"],0)+")","−"+money(vacancyLoss)],
+      ["Other income",money(s[p+"_otherIncome"])],
+      ["Effective gross income (EGI)",money(egi),"total"]
+    ];
+  if (itemize){
+    incomeRows.push(["Taxes","−"+money(s[p+"_taxes"])]);
+    incomeRows.push(["Insurance","−"+money(s[p+"_insurance"])]);
+    incomeRows.push(["Utilities","−"+money(s[p+"_utilities"])]);
+    incomeRows.push(["Repairs & maintenance","−"+money(s[p+"_repairs"])]);
+    incomeRows.push(["Management ("+pct(s[p+"_management"],1)+" of EGI)","−"+money(mgmtD)]);
+    incomeRows.push(["Payroll","−"+money(s[p+"_payroll"])]);
+    incomeRows.push(["Other expenses","−"+money(s[p+"_otherExp"])]);
+  }
+  incomeRows.push(["Operating expenses ("+pct(div(expenses,egi)*100,1)+" of EGI)","−"+money(expenses)]);
+  incomeRows.push(["NOI",money(noi),"total"]);
+  incomeRows.push(["NOI / month",money(noi/12)]);
+  incomeRows.push(["Cap rate",pct(capRate)]);
+  var loanRows = purchase ? [
+      [commercial ? "Purchase price" : "Purchase price",money(price)],
+      ["Loan amount ("+pct(s[p+"_ltv"],1)+" LTV)",money(loan)],
+      ["Down payment",money(down)],
+      ["Closing costs ("+pct(s[p+"_closingPct"],1)+" of price)",money(closingD)],
+      ["Origination ("+pct(s[p+"_origination"],1)+" of loan)",money(origD)],
+      ["Cash to close",money(cashClose),"total"]
+    ] : [
+      ["Property value",money(price)],
+      ["New loan amount ("+pct(s[p+"_ltv"],1)+" LTV)",money(loan)],
+      ["Equity after refinance",money(down)],
+      ["Existing loan payoff","−"+money(s[p+"_existing"])],
+      ["Closing costs ("+pct(s[p+"_closingPct"],1)+" of value)","−"+money(closingD)],
+      ["Origination ("+pct(s[p+"_origination"],1)+" of loan)","−"+money(origD)],
+      [netRefi >= 0 ? "Cash out at closing" : "Cash in at closing",money(Math.abs(netRefi)),"total"]
+    ];
+  if (!commercial){
+    loanRows.push(["Price / unit",money(div(price,s.m_units))]);
+    loanRows.push(["Rent / unit / month",money(s.m_rentUnit)]);
+    loanRows.push(["Loan / unit",money(div(loan,s.m_units))]);
+  } else if (s.c_sqft > 0){
+    loanRows.push(["Price / sq ft",money(div(price,s.c_sqft))]);
+    loanRows.push(["Rent / sq ft / year",money(div(gpr,s.c_sqft))]);
+  }
+  var ioOn = !!s[p+"_io"];
+  var debtRows = [
+      ["Monthly payment"+(ioOn ? " (interest-only, "+numTrim(ioYears)+" yrs)"
+        : " ("+numTrim(s[p+"_amort"])+"-yr amortization)"),money(payment)]
+    ];
+  if (ioOn){
+    debtRows.push(["Payment after interest-only period"+(ioRemaining > 0 ? " (amortizes over remaining "+numTrim(ioRemaining)+" yrs)" : ""),
+      postIoPmt == null ? "— full balance due" : money(postIoPmt)]);
+    debtRows.push(["Balance at end of interest-only period",money(loan)]);
+  }
+  debtRows.push(["Annual debt service"+(ioOn ? " (during interest-only)" : ""),money(annualDebt)]);
+  if (ioOn && postAnnualDebt != null)
+    debtRows.push(["Annual debt service after interest-only period",money(postAnnualDebt)]);
+  debtRows.push(["DSCR (NOI ÷ debt service)"+(ioOn ? " — during interest-only" : ""),xr(dscr)]);
+  if (ioOn) debtRows.push(["DSCR after interest-only period",
+    postDscr == null ? "—" : xr(postDscr)]);
+  debtRows.push(["Debt yield (NOI ÷ loan)",pct(debtYield,1)]);
+  debtRows.push(["Cash flow"+(ioOn ? " (during interest-only)" : ""),money(cfMo)+"/mo","total"]);
+  if (ioOn) debtRows.push(["Cash flow after interest-only period",
+    postCfMo == null ? "— full balance due" : money(postCfMo)+"/mo"]);
+  debtRows.push(["Annual cash flow"+(ioOn ? " (during interest-only)" : ""),money(cfMo*12)]);
+  if (ioOn && postCfMo != null)
+    debtRows.push(["Annual cash flow after interest-only period",money(postCfMo*12)]);
+  if (purchase) debtRows.push(["Cash-on-cash return"+(ioOn ? " (during interest-only)" : ""),pct(div(cfMo*12,cashClose)*100,1)]);
+  return { warnings:warnings,
+    footnote:"DSCR here is NOI divided by annual debt service, how "+(commercial ? "commercial" : "multifamily")+" DSCR underwrites. Expenses are "+(itemize ? "your itemized annual figures, with management as a percent of EGI." : "your expense ratio applied to EGI. Expense ratio includes taxes, insurance and operating expenses — back-of-napkin estimate.")+(ioOn ? " Headline DSCR and cash flow are during the "+numTrim(ioYears)+"-year interest-only period; after it, the full balance amortizes over the remaining "+numTrim(ioRemaining)+" years." : "")+" Rate is your assumption for illustration, not a quote."+(commercial ? " DSCR up to 70% LTV on commercial." : ""),
+    kpis:[
+      {label:"Loan amount", value:money(loan), sub:pct(s[p+"_ltv"],1)+" LTV"},
+      {label:"DSCR", value:xr(dscr), cls:"yel",
+        sub:ioOn ? "during interest-only · NOI ÷ debt service" : "NOI ÷ debt service"},
+      {label:"NOI", value:money(noi)+"/yr", sub:pct(capRate)+" cap rate"},
+      {label:"Debt yield", value:pct(debtYield,1), sub:"NOI ÷ loan amount"},
+      {label:"Cash flow", value:money(cfMo)+"/mo", cls:cfClass(cfMo),
+        sub:ioOn ? "during interest-only"+(postCfMo == null ? "" : " · "+money(postCfMo)+"/mo after") : ""},
+      cashKpi
+    ],
+    cards:[
+      {title:"Income & NOI (annual)", rows:incomeRows},
+      {title: purchase ? "Loan & cash to close" : "Loan & refinance proceeds", rows:loanRows},
+      {title:"Debt service & returns", rows:debtRows}
+    ]};
+}
+
+function computeBridge(s){
+  var purchase = s.b_scenario === "purchase";
+  var loan = s.b_ltv/100*s.b_price;
+  var pointsD = s.b_points/100*loan;
+  var closingD = s.b_closingPct/100*s.b_price;
+  var down = s.b_price - loan;
+  var cashOut = loan - s.b_payoff - pointsD - closingD;
+  var cashClose = down + pointsD + closingD;
+  var payment = s.b_io ? ioPmt(loan, s.b_rate) : pmt(loan, s.b_rate, 30);
+  var balanceAtExit = s.b_io ? loan : balanceAfter(loan, s.b_rate, 30, s.b_term);
+  var interest = s.b_io ? payment*s.b_term
+    : payment*s.b_term - (loan - balanceAtExit);
+  var totalCost = pointsD + interest;
+  var ratioMode = s.b_expMode === "ratio";
+  /* Ratio mode: taxes/insurance/HOA are inside the ratio, so
+     carrying cost for cash-flow/coverage is the loan payment only. */
+  var carry = ratioMode ? payment : payment + s.b_tih;
+  var opex = ratioMode ? s.b_expRatio/100*s.b_rent : s.b_expenses;
+  var noi = s.b_rent - opex;
+  var exitCostsD = s.b_exitCosts/100*s.b_exit;
+  var netExit = s.b_exit - exitCostsD - balanceAtExit;
+  var equityExit = s.b_exit - balanceAtExit;
+  var warnings = [];
+  if (s.b_ltv > 80) warnings.push("Bridge financing goes up to 80% leverage — lower the LTV to model a standard bridge structure, or <a href=\"#sendNumbers\">Explore Your Options</a> and we will look at what fits.");
+  var loanRows = purchase ? [
+      ["Purchase price",money(s.b_price)],
+      ["Loan amount ("+pct(s.b_ltv,1)+" LTV)",money(loan)],
+      ["Down payment",money(down)],
+      ["Points ("+pct(s.b_points,1)+" of loan)",money(pointsD)],
+      ["Closing costs ("+pct(s.b_closingPct,1)+" of price)",money(closingD)],
+      ["Cash to close",money(cashClose),"total"]
+    ] : [
+      ["Property value",money(s.b_price)],
+      ["Loan amount ("+pct(s.b_ltv,1)+" LTV)",money(loan)],
+      ["Existing loan payoff","−"+money(s.b_payoff)],
+      ["Points ("+pct(s.b_points,1)+" of loan)","−"+money(pointsD)],
+      ["Closing costs ("+pct(s.b_closingPct,1)+" of value)","−"+money(closingD)],
+      [cashOut >= 0 ? "Cash out at closing" : "Cash in at closing",money(Math.abs(cashOut)),"total"]
+    ];
+  var carryRows = [
+      ["Monthly payment"+(s.b_io ? " (interest-only)" : " (amortizing, 30 yrs)"),money(payment)],
+      ...(ratioMode ? [] : [["Taxes + insurance + HOA",money(s.b_tih)]]),
+      [ratioMode ? "Total carrying cost / mo (loan payment only — taxes/insurance inside expense ratio)" : "Total carrying cost / mo",money(carry),"total"],
+      ["Interest over term ("+s.b_term+" mos)",money(interest)],
+      ["Points",money(pointsD)],
+      ["Total cost of bridge (points + interest)",money(totalCost),"total"]
+    ];
+  if (s.b_rent > 0 || opex > 0){
+    carryRows.push(["Monthly rent",money(s.b_rent)]);
+    if (ratioMode || opex > 0){
+      carryRows.push([ratioMode
+        ? "Operating expenses ("+numTrim(s.b_expRatio)+"% of rent)"
+        : "Operating expenses","−"+money(opex)]);
+      carryRows.push(["NOI (rent − operating expenses)",money(noi)]);
+    }
+    carryRows.push([opex > 0
+      ? "Coverage (NOI ÷ carrying cost)"
+      : "Rent coverage (rent ÷ carrying cost)",xr(div(noi,carry))]);
+    carryRows.push(["Monthly cash flow during bridge",money(noi - carry)]);
+  }
+  return { warnings:warnings,
+    footnote:"Total cost of bridge is points plus interest over the term; closing costs are shown separately in the loan breakdown."+(ratioMode ? " Expense ratio includes taxes, insurance and operating expenses — back-of-napkin estimate. Cash flow and coverage subtract the loan payment only — taxes, insurance, and HOA are inside the ratio and aren't subtracted again." : "")+" Rate and points are your assumptions for illustration, not a quote.",
+    kpis:[
+      {label:"Loan amount", value:money(loan), sub:pct(s.b_ltv,1)+" LTV"},
+      {label:"Monthly payment", value:money(payment)+"/mo", sub:s.b_io ? "interest-only" : "amortizing over 30 yrs"},
+      purchase
+        ? {label:"Cash to close", value:money(cashClose), sub:"down payment + points + closing"}
+        : {label:"Cash out at closing", value:money(cashOut), sub:"after payoff, points, and closing"},
+      {label:"Total cost of bridge", value:money(totalCost), sub:"points + interest over "+s.b_term+" mos"}
+    ],
+    cards:[
+      {title: purchase ? "Loan & cash to close" : "Loan & cash out", rows:loanRows},
+      {title:"Carrying cost", rows:carryRows},
+      {title:"Exit", rows:[
+        ["Exit value / ARV",money(s.b_exit)],
+        ["Exit costs ("+pct(s.b_exitCosts,1)+")","−"+money(exitCostsD)],
+        ["Bridge loan payoff at exit","−"+money(balanceAtExit)],
+        ["Net exit proceeds",money(netExit),"total"],
+        ["Equity at exit (before exit costs)",money(equityExit)]]}
+    ]};
+}
+
+var TABS = [
+{ id:"dscrbridge", name:"DSCR / Bridge", sub:"1-4 Units, Multifamily, and Commercial Properties",
+  subToggle:[["dscr","DSCR"],["bridge","Bridge"]],
+  typeToggle:{key:"d_type",label:"Property type",showIfSub:"dscr",
+    options:[["14","1–4 Units"],["5plus","5+ Units"],["commercial","Commercial"]]},
+  introFor:function(s){ return s.sub === "bridge" ? BRIDGE_INTRO
+    : s.d_type === "5plus" ? MF_INTRO
+    : s.d_type === "commercial" ? COM_INTRO : DSCR_INTRO; },
+  defaults:Object.assign({sub:"dscr",d_type:"14"},
+    DSCR_DEFAULTS, MF_DEFAULTS, COM_DEFAULTS, BRIDGE_DEFAULTS),
+  presetsFor:function(s){ return s.sub === "bridge" ? BRIDGE_PRESETS
+    : s.d_type === "5plus" ? MF_PRESETS
+    : s.d_type === "commercial" ? COM_PRESETS : DSCR_PRESETS; },
+  groupsFor:function(s){ return s.sub === "bridge" ? BRIDGE_GROUPS
+    : s.d_type === "5plus" ? MF_GROUPS
+    : s.d_type === "commercial" ? COM_GROUPS : DSCR_GROUPS; },
+  resetFor:function(s){ return s.sub === "bridge"
+    ? Object.assign({}, BRIDGE_DEFAULTS)
+    : s.d_type === "5plus" ? Object.assign({}, MF_DEFAULTS)
+    : s.d_type === "commercial" ? Object.assign({}, COM_DEFAULTS)
+    : Object.assign({}, DSCR_DEFAULTS); },
+  compute:function(s){ return s.sub === "bridge" ? computeBridge(s)
+    : s.d_type === "5plus" ? computeNoiDscr(s,"m",false)
+    : s.d_type === "commercial" ? computeNoiDscr(s,"c",true)
+    : computeDscr(s); }},
+
+{ id:"carryback", name:"Seller Carry-Back", sub:"Up to 90% CLTV · 10% Down",
+  intro:"<b>A new first loan plus a seller note in second position, in one closing.</b> Seller carry-back goes up to 90% combined loan-to-value (CLTV), with the first loan up to a maximum 75% LTV and the borrower bringing at least 10% down plus closing costs. The split flexes with the deal — 75/15/10, 70/20/10, 50/40/10 — across most states and asset types. This is different from the Morby Method/Stack Method tab, which is a 100% financing structure. Estimates only — submit your deal for actual options.",
+  defaults:{price:300000,estValue:350000,rent:3200,occupancy:95,expenses:600,
+    expMode:"itemize",expRatio:40,
+    firstPct:75,sellerPct:15,sellerClosing:2,commission:5,outstanding:0,
+    buyerClosing:3,origination:1.5,contribution:0,
+    firstRate:7.5,firstAmort:30,sellerRate:0,sellerAmort:30,sellerTerm:5,
+    sellerPayType:"pi",sellerPayPeriod:5,downPct:10},
+  presets:[["75/15/10",{firstPct:75,sellerPct:15,downPct:10}],
+           ["15/75/10",{firstPct:15,sellerPct:75,downPct:10}],
+           ["50/40/10",{firstPct:50,sellerPct:40,downPct:10}]],
+  groups:[
+    {title:"Deal",fields:[F("price","Purchase price"),F("estValue","ARV / estimated value"),
+      F("rent","Monthly rent"),F("occupancy","Occupancy","%"),
+      expToggle("expMode"),
+      expRatioField("expRatio","expMode","Expense ratio (% of effective rent)",
+        expRatioNote("expRatio",occEff,"effective rent","/mo",
+          "Expense ratio includes taxes, insurance and operating expenses — back-of-napkin estimate. HOA is included too — taxes, insurance, and HOA aren't entered separately on this tab.")),
+      expItem(F("expenses","Monthly expenses"),"expMode")]},
+    {title:"Stack",fields:[F("firstPct","First loan","%"),F("sellerPct","Seller carry","%"),
+      {key:"downPct",label:"Down payment",unit:"%",
+        noteIf:function(s){ return money(s.downPct/100*s.price)+" down payment — first + seller + down = 100%"; }},
+      F("sellerClosing","Seller closing costs","%"),F("commission","RE commission","%"),
+      F("outstanding","Outstanding loan")]},
+    {title:"Buyer costs",fields:[
+      {key:"downDisplay",type:"display",wide:true,
+        labelIf:function(s){ return "Down payment ("+pct(s.downPct,1)+")"; },
+        valueIf:function(s){ return money(s.downPct/100*s.price); },
+        note:"Auto-calculated from the stack: 100% − first loan % − seller carry %. Included in cash to close below."},
+      F("buyerClosing","Buyer closing costs","%"),
+      F("origination","Origination fees","%"),
+      {key:"contribution",label:"Additional buyer contribution (beyond down payment)",unit:"$",
+        note:"Already paid or credited toward closing — subtracted from cash still due, not counted again in the down payment."}]},
+    {title:"Loan terms",fields:[F("firstRate","First loan rate assumption","%"),
+      F("firstAmort","First loan amortization","yrs"),F("sellerRate","Seller note rate","%"),
+      F("sellerAmort","Seller note amortization","yrs"),F("sellerTerm","Seller term / balloon","yrs"),
+      {key:"sellerPayType",label:"Seller note payment structure",type:"select",
+        options:PAY_OPTIONS,rerender:true,wide:true,
+        noteIf:function(s){ return payTypeNote(s); }},
+      payPeriodField("sellerTerm","sellerAmort","seller term / balloon")]}
+  ],
+  compute:function(s){
+    var first = s.firstPct/100*s.price;
+    var carry = s.sellerPct/100*s.price;
+    var downPct = s.downPct;
+    var downD = downPct/100*s.price;
+    var cltv = s.firstPct + s.sellerPct;
+    var sellerClosingD = s.sellerClosing/100*s.price;
+    var commissionD = s.commission/100*s.price;
+    var sellerTotal = sellerClosingD + commissionD + s.outstanding;
+    var sellerCash = s.price - carry - sellerTotal;
+    var buyerClosingD = s.buyerClosing/100*s.price;
+    var origD = s.origination/100*first;
+    var cashClose = downD + buyerClosingD + origD - s.contribution;
+    var effRent = s.rent * s.occupancy/100;
+    var ratioMode = s.expMode === "ratio";
+    var expenses = ratioMode ? s.expRatio/100*effRent : s.expenses;
+    var noi = effRent - expenses;
+    var firstPmt = pmt(first, s.firstRate, s.firstAmort);
+    var payType = payTypeOf(s);
+    var sched = sellerNoteSchedule(carry, s.sellerRate, s.sellerAmort,
+      payType, s.sellerPayPeriod, s.sellerTerm, "seller term / balloon");
+    var sellerPmt = sched.payment;
+    var combined = firstPmt + sellerPmt;
+    var cf = noi - combined;
+    var combinedAfter = sched.hasAfter ? firstPmt + sched.after : null;
+    var cfAfter = sched.hasAfter ? noi - combinedAfter : null;
+    var balloon = sched.balloonBalance;
+    var refiLoan = 0.75*s.estValue;
+    var cashBack = refiLoan - balloon;
+    var cashLeft = cashClose - cashBack;
+    var warnings = [];
+    if (sched.warning) warnings.push(sched.warning);
+    if (s.firstPct > 75) warnings.push("First loan is up to a maximum 75% LTV on seller carry-back — lower the first or raise the seller carry.");
+    if (downPct < 10 && cltv > 90) warnings.push("Seller carry-back requires at least 10% down and goes up to 90% CLTV — adjust the split.");
+    else if (downPct < 10) warnings.push("Seller carry-back requires at least 10% down — raise the down payment.");
+    else if (cltv > 90) warnings.push("Seller carry-back goes up to 90% CLTV — lower the first loan or the seller carry.");
+    function w(p){ return Math.max(0, Math.min(100, p)); }
+    var stack = '<div class="card"><h3>Capital stack · '+pct(cltv,1)+' CLTV</h3>' +
+      '<div class="stackbar" aria-hidden="true">' +
+      '<div class="sb-first" style="width:'+w(s.firstPct)+'%">'+pct(s.firstPct,0)+'</div>' +
+      '<div class="sb-seller" style="width:'+w(s.sellerPct)+'%">'+pct(s.sellerPct,0)+'</div>' +
+      '<div class="sb-down" style="width:'+w(downPct)+'%">'+pct(downPct,0)+'</div></div>' +
+      '<div class="stack-legend">' +
+      '<div><span><span class="dot" style="background:var(--teal)"></span>1st loan ('+pct(s.firstPct,1)+')</span><b>'+money(first)+'</b></div>' +
+      '<div><span><span class="dot" style="background:var(--yellow)"></span>Seller carry ('+pct(s.sellerPct,1)+')</span><b>'+money(carry)+'</b></div>' +
+      '<div><span><span class="dot" style="background:#C9D6DC"></span>Down payment ('+pct(downPct,1)+')</span><b>'+money(downD)+'</b></div>' +
+      '<div><span>Combined loan-to-value (CLTV)</span><b>'+pct(cltv,1)+'</b></div>' +
+      '</div></div>';
+    return { warnings:warnings, optionsHtml:stack,
+      kpis:[
+        {label:"First loan", value:money(first), sub:pct(s.firstPct,1)+" of price"},
+        {label:"Seller carry", value:money(carry), sub:pct(s.sellerPct,1)+" of price"},
+        {label:"Cash flow", value:money(cf)+"/mo", cls:cfClass(cf),
+          sub:sched.hasAfter
+            ? "during "+payTypeLabel(payType)+" · "+money(cfAfter)+"/mo after" : ""},
+        {label:"DSCR (1st lien)", value:xr(div(noi,firstPmt)), cls:"yel", sub:"NOI ÷ 1st lien payment"}
+      ],
+      cards:[
+        {title:"Seller side", rows:[
+          ["Seller carry amount",money(carry)],
+          ["Seller closing costs ("+pct(s.sellerClosing,1)+" of price)",money(sellerClosingD)],
+          ["RE commission ("+pct(s.commission,1)+" of price)",money(commissionD)],
+          ["Outstanding loan payoff",money(s.outstanding)],
+          ["Seller total costs to close",money(sellerTotal),"total"],
+          ["Seller cash at closing",money(sellerCash)]]},
+        {title:"Buyer costs", rows:[
+          ["First loan ("+pct(s.firstPct,1)+" of price)",money(first)],
+          ["Seller carry ("+pct(s.sellerPct,1)+" of price)",money(carry)],
+          ["Down payment ("+pct(downPct,1)+")",money(downD),"strong"],
+          ["Buyer closing costs ("+pct(s.buyerClosing,1)+" of price)",money(buyerClosingD)],
+          ["Origination fees ("+pct(s.origination,1)+" of first loan)",money(origD)],
+          ["Additional buyer contribution (beyond down payment)","−"+money(s.contribution)],
+          ["Cash to close",money(cashClose),"total"]]},
+        {title:"Income & debt service", rows:[
+          ["Effective rent ("+pct(s.occupancy,0)+" occupancy)",money(effRent)],
+          [ratioMode
+            ? "Monthly expenses ("+numTrim(s.expRatio)+"% of effective rent)"
+            : "Monthly expenses","−"+money(expenses)],
+          ["NOI",money(noi)],
+          ["First loan payment",money(firstPmt)],
+          ["Seller note payment ("+duringLabel(sched)+")",money(sellerPmt)],
+          ["Combined debt service"+(sched.hasAfter ? " (during "+payTypeLabel(payType)+")" : ""),money(combined),"total"],
+          ["Cash flow"+(sched.hasAfter ? " (during "+payTypeLabel(payType)+")" : ""),money(cf)],
+          ...(sched.hasAfter ? [
+            ["Seller note payment "+afterLabel(sched)+" (principal & interest)",money(sched.after)],
+            ["Combined debt service "+afterLabel(sched),money(combinedAfter)],
+            ["Cash flow "+afterLabel(sched),money(cfAfter)],
+            ["DSCR (combined) "+afterLabel(sched),xr(div(noi,combinedAfter))]] : []),
+          ["DSCR (1st lien)",xr(div(noi,firstPmt))],
+          ["DSCR (combined)"+(sched.hasAfter ? " (during "+payTypeLabel(payType)+")" : ""),xr(div(noi,combined))],
+          ["Annual NOI",money(noi*12)],
+          ["Annual debt service"+(sched.hasAfter ? " (during "+payTypeLabel(payType)+")" : ""),money(combined*12)],
+          ...(sched.hasAfter ? [["Annual debt service "+afterLabel(sched),money(combinedAfter*12)]] : []),
+          ["Cap rate",pct(div(noi*12,s.price)*100)]]},
+        {title:"Seller note & exit / refinance", rows:[
+          ["Seller note payment structure",payTypeLabel(payType)],
+          ...(sched.hasPeriod ? [[payTypeTitle(payType)+" period",
+            numTrim(sched.period)+" yrs of "+numTrim(s.sellerTerm)+"-yr term"]] : []),
+          ["Seller note payment ("+duringLabel(sched)+")",money(sellerPmt)],
+          ...(sched.hasAfter ? [["Seller note payment "+afterLabel(sched)+" (principal & interest)",money(sched.after)],
+            ["Seller note balance at end of "+payTypeLabel(payType)+" period",money(sched.balAtPeriod)]] : []),
+          ["Principal paid by balloon",money(carry-balloon)],
+          ["Seller balloon balance (year "+s.sellerTerm+")",money(balloon)],
+          ["Estimated value",money(s.estValue)],
+          ["Refinance loan (75% of value)",money(refiLoan)],
+          ["Seller note payoff at balloon","−"+money(balloon)],
+          ["Cash back at refinance",money(cashBack)],
+          ["Cash left in deal",cashLeftFmt(cashLeft),"total"]]}
+      ]};
+  }},
+
+{ id:"flip", name:"Fix & Flip", sub:"Multiple Options · Up to $2M",
+  intro:"<b>Multiple fix &amp; flip options, up to $2M — not one program.</b> Options include up to 90% of purchase and rehab, up to 100% financing for highly experienced investors (10+ successful deals and 720+ credit), fast closes available on select programs, and options with escrowed payments — no monthly payments during the project. We try to get every borrower at least 2–3 options: most leverage, lowest cost, or fastest close. Model any split below and see the total loan, leverage against ARV and cost, estimated cash to close, carrying / holding costs over the loan term, and estimated profit. Estimates only — the loan rate is an assumption for illustration, not a quote.",
+  defaults:{price:700000,purchFin:90,arv:1050000,
+    rehab:100000,rehabFin:100,
+    experience:"3-5",creditScore:"700-719",
+    term:12,closingPct:3,
+    loanRate:11,taxesAnnual:8400,insuranceAnnual:2400,
+    utilitiesMonthly:300,resalePct:6},
+  /* Presets set funding only (plus experience/credit on 100% Experienced);
+     carrying-cost inputs persist. Reset restores every default. */
+  presetsFor:function(){ return [
+           ["90% Purchase + 100% Rehab",{purchFin:90,rehabFin:100}],
+           ["100% Experienced",{purchFin:100,rehabFin:100,
+             experience:"10plus",creditScore:"720-739"}],
+           ["80% Purchase + 100% Rehab",{purchFin:80,rehabFin:100}]]; },
+  groups:[
+    {title:"Purchase",fields:[F("price","Purchase price"),F("purchFin","Initial funding (% of purchase)","%"),
+      F("arv","Projected ARV")]},
+    {title:"Rehab",fields:[F("rehab","Estimated rehab budget"),F("rehabFin","Rehab financed","%")]},
+    {title:"Experience & credit",
+      noteIf:function(s){ return flipFull(s)
+        ? "100% purchase + 100% rehab requires 10+ successful deals and 720+ credit. Experience and credit are locked at those minimums while funding stays at 100% / 100%."
+        : "100% purchase + 100% rehab requires 10+ successful deals and 720+ credit."; },
+      fields:[
+      {key:"experience",label:"Successful deals completed",type:"select",
+        disabledIf:flipFull,
+        noteIf:function(s){ return flipFull(s) ? "Locked — required for 100% / 100% funding." : ""; },
+        options:[["0","0"],["1-2","1–2"],["3-5","3–5"],["6-9","6–9"],["10plus","10+"]]},
+      {key:"creditScore",label:"Credit score",type:"select",
+        disabledIf:flipFull,
+        noteIf:function(s){ return flipFull(s) ? "Locked — required for 100% / 100% funding." : ""; },
+        options:[["below-620","Below 620"],["620-659","620–659"],["660-679","660–679"],
+          ["680-699","680–699"],["700-719","700–719"],["720-739","720–739"],["740plus","740+"]]}]},
+    {title:"Carrying / holding costs",
+      noteIf:function(){ return "Interest is the total loan amount × your estimated loan rate × the loan term. Taxes and insurance are prorated over the term."; },
+      fields:[F("loanRate","Estimated loan rate (assumption)","%"),
+      F("term","Loan term (holding period)","mos"),
+      F("taxesAnnual","Property taxes","$/yr"),
+      F("insuranceAnnual","Insurance","$/yr"),
+      F("utilitiesMonthly","Utilities & other holding","$/mo")]},
+    {title:"Sale & closing",fields:[
+      F("closingPct","Estimated closing costs (% of purchase + rehab)","%"),
+      F("resalePct","Resale costs (% of ARV)","%")]}
+  ],
+  compute:function(s){
+    var initial = s.purchFin/100*s.price;
+    var holdback = s.rehabFin/100*s.rehab;
+    var loan = initial + holdback;
+    var ltarv = div(loan,s.arv)*100;
+    var ltc = div(loan, s.price+s.rehab)*100;
+    var downD = s.price - initial;
+    var unfinanced = s.rehab - holdback;
+    var closingD = s.closingPct/100*(s.price+s.rehab);
+    var cashClose = downD + unfinanced + closingD;
+    /* Carrying / holding costs over the loan term: interest on the
+       total loan amount at the estimated rate for the term, plus
+       taxes and insurance prorated and utilities. */
+    var termYears = s.term/12;
+    var interestTotal = loan * s.loanRate/100 * termYears;
+    var taxesHold = s.taxesAnnual * termYears;
+    var insuranceHold = s.insuranceAnnual * termYears;
+    var utilitiesHold = s.utilitiesMonthly * s.term;
+    var carryingTotal = interestTotal + taxesHold + insuranceHold + utilitiesHold;
+    var carryingMonthly = div(carryingTotal, s.term);
+    var resaleD = s.resalePct/100*s.arv;
+    var profit = s.arv - resaleD - s.price - s.rehab - closingD - carryingTotal;
+    var profitMargin = div(profit, s.arv)*100;
+    return { warnings:[],
+      footnote:"Cash to close, carrying costs, and profit are estimates. The loan rate is an assumption for illustration only, not a quote. Interest is the total loan amount at your estimated rate over the term; taxes and insurance are prorated over the term. Profit is before income taxes and excludes loan principal, which is already counted in the purchase price and rehab budget. Actual figures vary by state, title charges, deposits, reserves, and underwriting.",
+      kpis:[
+        {label:"Total loan", value:money(loan)},
+        {label:"Estimated cash to close", value:money(cashClose)},
+        {label:"Total carrying cost", value:money(carryingTotal),
+          sub:"interest + taxes + insurance + utilities"},
+        {label:"Monthly carrying cost", value:money(carryingMonthly)+"/mo",
+          sub:"over "+s.term+" months"},
+        {label:"Estimated profit", value:money(profit), cls:cfClass(profit),
+          sub:"after resale, closing & carrying"},
+        {label:"Profit margin", value:pct(profitMargin,1), cls:cfClass(profit),
+          sub:"of ARV"},
+        {label:"LTARV", value:pct(ltarv,1), sub:"loan ÷ ARV"},
+        {label:"LTC", value:pct(ltc,1), sub:"loan ÷ purchase + rehab"}
+      ],
+      cards:[
+        {title:"Loan", rows:[
+          ["Initial funding ("+pct(s.purchFin,1)+" of purchase)",money(initial)],
+          ["Rehab holdback ("+pct(s.rehabFin,1)+" of rehab)",money(holdback)],
+          ["Total loan",money(loan),"total"],
+          ["Loan term",s.term+" months"],
+          ["Estimated loan rate (assumption)",pct(s.loanRate,2)]]},
+        {title:"Leverage", rows:[
+          ["LTARV (loan ÷ ARV)",pct(ltarv,1)],
+          ["LTC (loan ÷ purchase + rehab)",pct(ltc,1)]]},
+        {title:"Cash to close", rows:[
+          ["Purchase down payment",money(downD)],
+          ["Unfinanced rehab",money(unfinanced)],
+          ["Estimated closing costs ("+pct(s.closingPct,1)+")",money(closingD)],
+          ["Total estimated cash to close",money(cashClose),"total"]]},
+        {title:"Carrying / holding costs ("+s.term+" months)", rows:[
+          ["Interest on total loan ("+pct(s.loanRate,2)+" × "+s.term+" mos)",money(interestTotal)],
+          ["Property taxes ("+money(s.taxesAnnual)+"/yr, prorated)",money(taxesHold)],
+          ["Insurance ("+money(s.insuranceAnnual)+"/yr, prorated)",money(insuranceHold)],
+          ["Utilities & other holding ("+money(s.utilitiesMonthly)+"/mo × "+s.term+")",money(utilitiesHold)],
+          ["Total carrying cost",money(carryingTotal),"total"],
+          ["Monthly carrying cost",money(carryingMonthly)+"/mo"]]},
+        {title:"Estimated profit", rows:[
+          ["Projected ARV",money(s.arv)],
+          ["Resale costs ("+pct(s.resalePct,1)+" of ARV)","−"+money(resaleD)],
+          ["Purchase price","−"+money(s.price)],
+          ["Estimated rehab budget","−"+money(s.rehab)],
+          ["Estimated closing costs","−"+money(closingD)],
+          ["Total carrying cost","−"+money(carryingTotal)],
+          ["Estimated profit",money(profit),"total"],
+          ["Profit margin (% of ARV)",pct(profitMargin,1)]]}
+      ]};
+  }},
+
+{ id:"brrrr", name:"BRRRR", sub:"Buy Rehab Refi Rent Repeat",
+  intro:"<b>Buy, rehab, rent, refinance, repeat.</b> See the carrying costs during the hold, how much of your capital the refinance hands back, how much stays in the deal, and what the property cash flows afterward. After the refinance, itemize monthly expenses or switch to a simple expense ratio (% of effective rent).",
+  defaults:{price:200000,rehab:50000,closing:6000,
+    acqLoanPct:90,loanRate:11,holdMonths:6,utilitiesMonthly:300,
+    arv:340000,refiLtv:75,refiRate:7.5,refiClosing:7000,
+    rent:2800,vacancy:5,taxesMonthly:300,insuranceMonthly:150,expenses:200,
+    expMode:"itemize",expRatio:40},
+  /* Preset expense splits keep the old lump totals: $550 and $700. */
+  presets:[["Light Rehab Recycle",{price:165000,rehab:30000,closing:5000,holdMonths:4,arv:265000,refiRate:7.25,refiClosing:6000,rent:2400,taxesMonthly:250,insuranceMonthly:100,expenses:200}],
+           ["Deep Value-Add",{price:150000,rehab:90000,closing:5500,holdMonths:9,arv:380000,refiRate:7.75,refiClosing:8000,rent:3200,taxesMonthly:300,insuranceMonthly:150,expenses:250}]],
+  groups:[
+    {title:"Purchase & rehab",fields:[F("price","Purchase price"),F("rehab","Rehab budget"),
+      F("closing","Closing costs")]},
+    {title:"Carrying / holding costs",
+      noteIf:function(){ return "Interest is the acquisition loan × your estimated loan rate × the hold term. Taxes and insurance below also count in monthly operations after the refinance."; },
+      fields:[F("acqLoanPct","Acquisition loan (% of purchase + rehab)","%"),
+      F("loanRate","Estimated loan rate (assumption)","%"),
+      F("holdMonths","Hold term","mos"),
+      F("taxesMonthly","Property taxes","$/mo"),
+      F("insuranceMonthly","Insurance","$/mo"),
+      F("utilitiesMonthly","Utilities & other holding","$/mo")]},
+    {title:"Refinance",fields:[F("arv","After-repair value (ARV)"),F("refiLtv","Refinance LTV","%"),
+      F("refiRate","Refinance rate","%"),F("refiClosing","Refinance closing costs")]},
+    {title:"Operations",fields:[F("rent","Monthly rent"),F("vacancy","Vacancy","%"),
+      expToggle("expMode"),
+      expRatioField("expRatio","expMode","Expense ratio (% of effective rent)",
+        expRatioNote("expRatio",vacEff,"effective rent","/mo",
+          "Expense ratio includes taxes, insurance and operating expenses — back-of-napkin estimate. After the refinance, taxes and insurance are inside the ratio and aren't subtracted again here — they still count in carrying costs during the hold above.")),
+      expItem(F("expenses","Other monthly expenses","$/mo"),"expMode")]}
+  ],
+  compute:function(s){
+    /* Carrying during the hold: interest on the acquisition loan at
+       the estimated rate for the hold term, plus taxes, insurance,
+       and utilities for each hold month. */
+    var acqLoan = s.acqLoanPct/100*(s.price + s.rehab);
+    var interest = acqLoan * s.loanRate/100 * s.holdMonths/12;
+    var carrying = interest
+      + (s.taxesMonthly + s.insuranceMonthly + s.utilitiesMonthly)*s.holdMonths;
+    var carryingMonthly = div(carrying, s.holdMonths);
+    var allIn = s.price + s.rehab + s.closing + carrying;
+    var refiLoan = s.refiLtv/100*s.arv;
+    var cashBack = refiLoan - s.refiClosing;
+    var cashLeft = allIn + s.refiClosing - refiLoan;
+    var equity = s.arv - refiLoan;
+    var effRent = s.rent*(1 - s.vacancy/100);
+    var ratioMode = s.expMode === "ratio";
+    var totalExpenses = ratioMode ? s.expRatio/100*effRent
+      : s.taxesMonthly + s.insuranceMonthly + s.expenses;
+    var noi = effRent - totalExpenses;
+    var refiPmt = pmt(refiLoan, s.refiRate, 30);
+    var cf = noi - refiPmt;
+    var arvCols = [s.arv*0.9, s.arv, s.arv*1.1];
+    var ltvRows = [70,75,80];
+    var head = "<tr><th>Refi LTV</th>" + arvCols.map(function(a){ return "<th>"+money(a)+"</th>"; }).join("") + "</tr>";
+    var body = ltvRows.map(function(ltv){
+      var cells = arvCols.map(function(a){
+        return "<td>"+cashLeftFmt(allIn + s.refiClosing - ltv/100*a)+"</td>";
+      }).join("");
+      return '<tr'+(ltv === s.refiLtv ? ' class="hl"' : "")+'><td>'+ltv+'%</td>'+cells+"</tr>";
+    }).join("");
+    var table = '<div class="card"><h3>Cash left in deal by ARV and refinance LTV</h3>' +
+      "<table><thead>"+head+"</thead><tbody>"+body+"</tbody></table>" +
+      '<p class="table-note">Columns are ARV −10%, ARV, and ARV +10%. “Back” means the refinance returns more than you put in.</p></div>';
+    return { warnings:[], extra:table,
+      kpis:[
+        {label:"All-in cost", value:money(allIn)},
+        {label:"Refinance loan", value:money(refiLoan)},
+        {label:"Cash left in deal", value:cashLeftFmt(cashLeft), cls: cashLeft<=0 ? "pos" : "",
+          sub: cashLeft<=0 ? "capital fully recycled" : "after refinance"},
+        {label:"Cash flow", value:money(cf)+"/mo", cls:cfClass(cf)},
+        {label:"Total carrying cost", value:money(carrying),
+          sub:"interest + taxes + insurance + utilities"},
+        {label:"Monthly carrying cost", value:money(carryingMonthly)+"/mo",
+          sub:"over "+s.holdMonths+" months"}
+      ],
+      cards:[
+        {title:"Carrying / holding costs ("+s.holdMonths+" months)", rows:[
+          ["Acquisition loan ("+pct(s.acqLoanPct,1)+" of purchase + rehab)",money(acqLoan)],
+          ["Interest ("+pct(s.loanRate,2)+" × "+s.holdMonths+" mos)",money(interest)],
+          ["Property taxes ("+money(s.taxesMonthly)+"/mo × "+s.holdMonths+")",money(s.taxesMonthly*s.holdMonths)],
+          ["Insurance ("+money(s.insuranceMonthly)+"/mo × "+s.holdMonths+")",money(s.insuranceMonthly*s.holdMonths)],
+          ["Utilities & other holding ("+money(s.utilitiesMonthly)+"/mo × "+s.holdMonths+")",money(s.utilitiesMonthly*s.holdMonths)],
+          ["Total carrying cost",money(carrying),"total"],
+          ["Monthly carrying cost",money(carryingMonthly)+"/mo"]]},
+        {title:"Refinance", rows:[
+          ["All-in cost (purchase + rehab + closing + carrying)",money(allIn)],
+          ["After-repair value (ARV)",money(s.arv)],
+          ["Refinance loan ("+pct(s.refiLtv,1)+" of ARV)",money(refiLoan)],
+          ["Refinance closing costs","−"+money(s.refiClosing)],
+          ["Cash back at refinance",money(cashBack)],
+          ["Cash left in deal",cashLeftFmt(cashLeft),"total"],
+          ["Equity after refinance",money(equity)]]},
+        {title:"Monthly", rows:[
+          ["Effective rent (after vacancy)",money(effRent)],
+          ...(ratioMode
+            ? [["Operating expenses ("+numTrim(s.expRatio)+"% of effective rent)","−"+money(totalExpenses)]]
+            : [["Property taxes","−"+money(s.taxesMonthly)],
+               ["Insurance","−"+money(s.insuranceMonthly)],
+               ["Other monthly expenses","−"+money(s.expenses)],
+               ["Total monthly expenses","−"+money(totalExpenses)]]),
+          ["NOI",money(noi)],
+          ["Refinance payment (30-yr amortization)",money(refiPmt)],
+          ["Cash flow",money(cf),"total"],
+          ["DSCR (NOI ÷ payment)",xr(div(noi,refiPmt))],
+          ["Cash-on-cash return", cashLeft>0 ? pct(div(cf*12,cashLeft)*100,1) : "— (no cash left in)"]]}
+      ]};
+  }},
+
+{ id:"morby", name:"Morby Method/Stack Method", sub:"Seller Finance + DSCR",
+  intro:"<b>Seller finance plus DSCR, settled across two closings.</b> The DSCR loan takes first position and the seller holds a note in second position. The seller carry has to run <b>above the down payment</b> — that extra slice is the <b>delta</b>, and at the second closing it covers the transactional fee and <b>both sets of closing costs</b> — origination, closing, and any agent or wholesale fee from the first closing, plus the second closing costs — after the transactional lender is repaid. Whatever is left over is cash to the buyer. Estimates only — every rate and fee below is an assumption you can change.",
+  defaults:{price:300000,sellerFin:30,sellerClosing:2,commission:5,outstanding:0,
+    firstFin:80,down:20,buyerClosing:3,origination:1.5,agentFee:0,secondClosingPct:1.5,contribution:0,transFee:2.5,
+    firstAmort:30,firstRate:7.5,sellerAmort:30,sellerRate:0,sellerPayType:"pi",
+    sellerPayPeriod:30,
+    rent:3200,occupancy:95,expenses:600,expMode:"itemize",expRatio:40,
+    exitType:"residential",refiLtv:75,estValue:350000,estNoi:2000,capRate:7},
+  presets:[["80/30 — 10% Delta",{price:300000,firstFin:80,sellerFin:30,down:20}],
+           ["Balanced Rental",{price:325000,sellerFin:30,rent:3200,expenses:675,estValue:390000}],
+           ["Higher Seller Carry",{price:400000,sellerFin:40,firstFin:70,down:30,sellerRate:2,rent:3900,expenses:800,estValue:475000}]],
+  groups:[
+    {title:"Seller",fields:[F("price","Asking price"),F("sellerFin","Seller financing","%"),
+      F("sellerClosing","Seller closing costs","%"),F("commission","RE commission","%"),
+      F("outstanding","Outstanding loan")]},
+    {title:"Buyer",fields:[F("firstFin","1st loan financing","%"),
+      {key:"down",label:"Down payment",unit:"%",
+        note:"Auto-calculated: 100% − 1st loan financing"},
+      F("buyerClosing","Buyer closing costs — Closing 1","%"),F("origination","Origination fees — Closing 1","%"),
+      F("agentFee","Agent / wholesale fee — Closing 1"),
+      F("secondClosingPct","Second closing costs (% of seller carry)","%"),
+      F("contribution","Buyer contribution"),F("transFee","Transactional funding fee","%")]},
+    {title:"Loan terms",fields:[F("firstAmort","1st loan amortization","yrs"),F("firstRate","1st loan rate","%"),
+      F("sellerAmort","Seller note amortization","yrs"),F("sellerRate","Seller note rate","%"),
+      {key:"sellerPayType",label:"Seller note payment structure",type:"select",
+        options:PAY_OPTIONS,rerender:true,wide:true,
+        noteIf:function(s){ return payTypeNote(s); }},
+      payPeriodField("sellerAmort","sellerAmort","amortization term")]},
+    {title:"Operations",fields:[F("rent","Monthly rent"),F("occupancy","Occupancy","%"),
+      expToggle("expMode"),
+      expRatioField("expRatio","expMode","Expense ratio (% of effective rent)",
+        expRatioNote("expRatio",occEff,"effective rent","/mo",
+          "Expense ratio includes taxes, insurance and operating expenses — back-of-napkin estimate. HOA is included too — taxes, insurance, and HOA aren't entered separately on this tab.")),
+      expItem(F("expenses","Monthly expenses"),"expMode")]},
+    {title:"Exit / refinance",fields:[
+      SEL("exitType","Exit type",[["residential","Residential"],["commercial","Commercial"]]),
+      F("refiLtv","Refinance LTV","%"),F("estValue","Estimated value"),
+      F("estNoi","Estimated monthly NOI"),F("capRate","Cap rate","%")]}
+  ],
+  compute:function(s){
+    var carry = s.sellerFin/100*s.price;
+    var sellerClosingD = s.sellerClosing/100*s.price;
+    var commissionD = s.commission/100*s.price;
+    var sellerTotal = sellerClosingD + commissionD + s.outstanding;
+    var sellerCredit = s.price - carry - sellerTotal;
+    var first = s.firstFin/100*s.price;
+    var downD = s.down/100*s.price;
+    var buyerClosingD = s.buyerClosing/100*s.price;
+    var origD = s.origination/100*first;
+    var agentFeeD = s.agentFee;
+    /* Two closings, two sets of costs. Closing 1 carries origination,
+       buyer closing costs, and any agent / wholesale fee. Closing 2 has
+       its own closing costs: the greater of the entered % of the seller
+       carry or $3,000. */
+    var secondClosingD = Math.max(s.secondClosingPct/100*carry, 3000);
+    var firstClosingCosts = buyerClosingD + origD + agentFeeD;
+    var buyerTotal = downD + firstClosingCosts;
+    var transD = s.transFee/100*(buyerTotal - s.contribution);
+    /* Delta: seller carry above the down payment the 1st lender requires.
+       E.g. 80% DSCR loan, 20% down, seller carries 30% -> delta is 10% of
+       price and total leverage is 110%. Seller gets price - carry in cash
+       (70% in that example). At the second closing the seller-carry
+       proceeds repay the transactional lender (which covered the down
+       payment at Closing 1), then the transactional fee and buyer closing
+       costs + origination come out of the same proceeds. What remains is
+       cash to the buyer (the payday); if negative, it is a shortfall the
+       buyer covers out of pocket — what happens with no delta. */
+    var delta = carry - downD;
+    var deltaPct = div(delta, s.price)*100;
+    var sellerCash = s.price - carry;
+    var sellerCashPct = div(sellerCash, s.price)*100;
+    var transRepay = Math.max(downD - s.contribution, 0);
+    /* Payday = delta - transactional fee - first-closing costs
+       - second closing costs (with contribution at or below the down
+       payment). The transactional lender repayment itself is the down
+       payment coming back, not a cost. */
+    var payday = carry - transRepay - transD - firstClosingCosts - secondClosingD;
+    var paydayPct = div(payday, s.price)*100;
+    /* Same figure as the waterfall total — do not double-count. With a
+       buyer contribution at or below the down payment this also equals
+       carry - (buyerTotal - contribution) - transD. */
+    var buyerCredit = payday;
+    var effRent = s.rent * s.occupancy/100;
+    var ratioMode = s.expMode === "ratio";
+    var expenses = ratioMode ? s.expRatio/100*effRent : s.expenses;
+    var noi = effRent - expenses;
+    var firstPmt = pmt(first, s.firstRate, s.firstAmort);
+    var payType = payTypeOf(s);
+    /* At 0%, Principal & Interest pays principal (carry / amortization
+       months, e.g. $90,000 / 360 = $250/mo). Select No Payments to
+       Seller for $0/mo with the full carry due at balloon/refi.
+       No balloon field on this tab, so a shorter payment-structure
+       period clamps at the amortization term. */
+    var sched = sellerNoteSchedule(carry, s.sellerRate, s.sellerAmort,
+      payType, s.sellerPayPeriod, s.sellerAmort, "amortization term");
+    var sellerPmt = sched.payment;
+    var combined = firstPmt + sellerPmt;
+    var cf = noi - combined;
+    var combinedAfter = sched.hasAfter ? firstPmt + sched.after : null;
+    var cfAfter = sched.hasAfter ? noi - combinedAfter : null;
+    var exitValue = s.exitType === "commercial"
+      ? div(s.estNoi*12, s.capRate/100) : s.estValue;
+    var refiLoan = s.refiLtv/100*exitValue;
+    var cashBack = refiLoan - carry;
+    var cashLeft = buyerTotal - cashBack;
+    /* Total leverage per the Relational Capital Stack Method calculator:
+       Total Project Basis = Acquisition Loan (1st lien) + Seller Carry-Back;
+       Total leverage = Total Project Basis / Contract (asking) Price.
+       Transactional funding is NOT counted — it funds cash to close at
+       Closing 1 and is repaid at Closing 2 from seller carry proceeds.
+       Over 100% is normal for this structure, not an error. */
+    var basis = first + carry;
+    var totalLev = div(basis, s.price)*100;
+    var firstPctL = div(first, s.price)*100;
+    var sellerPctL = div(carry, s.price)*100;
+    var axis = Math.max(130, Math.ceil(totalLev/10)*10);
+    function segW(p){ return Math.max(0, Math.min(100, p/axis*100)); }
+    /* Delta flag: the structure needs roughly a 10% delta (seller
+       carry above the required down payment) to repay the
+       transactional lender and cover closing costs and fees at the
+       second closing. Under that, the buyer brings the shortfall. */
+    var shortfallNote = payday < 0
+      ? ' Shortfall at the second closing: <b>'+money(-payday)+'</b> to bring yourself.'
+      : "";
+    var deltaFlag;
+    if (deltaPct <= 0)
+      deltaFlag = '<div class="delta-flag flag-bad" role="alert"><b>No delta in this structure</b> — seller carry doesn&rsquo;t exceed the required down payment, so there&rsquo;s nothing to repay the transactional lender or cover closing costs and fees at the second closing. You would be required to bring those funds to closing yourself. Increase seller financing (or the first loan) to build in roughly a 10% delta.'+shortfallNote+'</div>';
+    else if (deltaPct < 10 - 1e-9)
+      deltaFlag = '<div class="delta-flag flag-thin" role="alert"><b>Thin delta</b> — under the roughly 10% typically needed to repay the transactional lender and cover closing costs and fees. Expect to bring the shortfall to closing yourself.'+shortfallNote+'</div>';
+    else
+      deltaFlag = '<div class="delta-flag flag-good"><b>10%+ delta built in</b> to cover transactional repayment, closing costs and fees.</div>';
+    var tickLeft = 100/axis*100;
+    var leverageHtml = '<div class="card lev-card" aria-label="Total leverage: '+pct(totalLev,1)+'">' +
+      '<div class="lev-title">Total leverage: <span class="lev-value">'+pct(totalLev,1)+'</span></div>' +
+      '<p class="lev-sub">Total project basis '+money(basis)+' &middot; 1st lien '+pctTrim(firstPctL)+
+        ' + seller carry '+pctTrim(sellerPctL)+'</p>' +
+      '<p class="lev-delta">Delta: <b>'+pct(deltaPct,1)+' &middot; '+money(delta)+'</b>'+
+        ' — seller carry above the '+pctTrim(div(downD,s.price)*100)+' down payment</p>' +
+      deltaFlag +
+      '<div class="lev-barwrap"><div class="stackbar" aria-hidden="true">' +
+      '<div class="sb-first" style="width:'+segW(firstPctL)+'%">'+pctTrim(firstPctL)+
+        '<span class="lev-seg-amt">&nbsp;&middot; '+money(first)+'</span></div>' +
+      '<div class="sb-seller" style="width:'+segW(sellerPctL)+'%">'+pctTrim(sellerPctL)+
+        '<span class="lev-seg-amt">&nbsp;&middot; '+money(carry)+'</span></div>' +
+      '</div><div class="lev-tick" style="left:'+tickLeft+'%" aria-hidden="true"></div></div>' +
+      '<div class="lev-scale" aria-hidden="true"><span class="lev-scale-min">0%</span>' +
+      '<span style="left:'+tickLeft+'%">100%</span>' +
+      '<span class="lev-scale-max">'+pctTrim(axis)+'</span></div>' +
+      '<div class="stack-legend">' +
+      '<div><span><span class="dot" style="background:var(--teal)"></span>1st lien</span><b>'+pctTrim(firstPctL)+' &middot; '+money(first)+'</b></div>' +
+      '<div><span><span class="dot" style="background:var(--yellow)"></span>Seller carry</span><b>'+pctTrim(sellerPctL)+' &middot; '+money(carry)+'</b></div>' +
+      '<div><span>Seller cash at closing (price &minus; carry)</span><b>'+pctTrim(sellerCashPct)+' &middot; '+money(sellerCash)+'</b></div>' +
+      '<div><span>Delta (carry &minus; down payment)</span><b>'+pctTrim(deltaPct)+' &middot; '+money(delta)+'</b></div>' +
+      '</div>' +
+      '<p class="lev-note">How the delta works: at '+pctTrim(firstPctL)+' on the 1st loan, the seller gets '+
+        pctTrim(sellerCashPct)+' cash and carries '+pctTrim(sellerPctL)+', so total leverage is '+pct(totalLev,1)+
+        '. The '+pctTrim(deltaPct)+' delta ('+money(delta)+') is what covers the transactional fee at the '+
+        'second closing, plus both sets of closing costs — origination, closing and any agent / wholesale fee '+
+        'from the first closing, and the second closing costs. '+
+        '<b>Whatever is left over is cash to the buyer.</b> With no delta, those costs come out of pocket.</p>' +
+      '</div>';
+    var warnings = [];
+    if (sched.warning) warnings.push(sched.warning);
+    if (s.sellerFin > 15) warnings.push(SELLER_WARN);
+    return { warnings:warnings, optionsHtml:leverageHtml,
+      footnote:"Two closings, two sets of costs. Closing 1: origination, buyer closing costs, and any agent / wholesale fee. At the second closing the seller-carry proceeds repay the transactional lender and its fee, cover those first-closing costs, and pay the second closing costs — the greater of "+pct(s.secondClosingPct,1)+" of the seller carry or $3,000. What remains is cash to the buyer; a negative figure is a shortfall the buyer covers out of pocket — that is what happens when there is no delta (seller carry equal to the down payment). Transactional fee is "+pct(s.transFee,1)+" of buyer total cost to close (Closing 1) less buyer contribution.",
+      kpis:[
+        {label:"1st lien loan", value:money(first)},
+        {label:"Delta", value:pct(deltaPct,1),
+          cls:deltaPct <= 0 ? "neg" : deltaPct < 10 - 1e-9 ? "amber" : "pos",
+          sub:money(delta)+" — carry above down payment"},
+        {label:"Cash flow", value:money(cf)+"/mo", cls:cfClass(cf),
+          sub:sched.hasAfter
+            ? "during "+payTypeLabel(payType)+" · "+money(cfAfter)+"/mo after" : ""},
+        {label:"DSCR (1st lien)", value:xr(div(noi,firstPmt)), cls:"yel", sub:"NOI ÷ 1st lien payment"}
+      ],
+      cards:[
+        {title:"Seller side", rows:[
+          ["Seller cash at closing ("+pct(sellerCashPct,1)+" of price)",money(sellerCash)],
+          ["Seller carry amount ("+pct(s.sellerFin,1)+" of price)",money(carry)],
+          ["Seller closing costs ("+pct(s.sellerClosing,1)+" of price)",money(sellerClosingD)],
+          ["RE commission ("+pct(s.commission,1)+" of price)",money(commissionD)],
+          ["Outstanding loan payoff",money(s.outstanding)],
+          ["Seller total costs to close",money(sellerTotal),"total"],
+          ["Seller post-closing credit",money(sellerCredit)]]},
+        {title:"Buyer side", rows:[
+          ["1st lien loan ("+pct(s.firstFin,1)+" of price)",money(first)],
+          ["Down payment ("+pct(s.down,1)+" of price)",money(downD)],
+          ["Buyer closing costs — Closing 1 ("+pct(s.buyerClosing,1)+" of price)",money(buyerClosingD)],
+          ["Origination fees — Closing 1 ("+pct(s.origination,1)+" of 1st loan)",money(origD)],
+          ["Agent / wholesale fee — Closing 1",money(agentFeeD)],
+          ["First-closing costs subtotal",money(firstClosingCosts)],
+          ["Buyer total cost to close (Closing 1)",money(buyerTotal),"total"],
+          ["Second closing costs (greater of "+pct(s.secondClosingPct,1)+" of seller carry or $3,000)",money(secondClosingD)],
+          ["Buyer contribution",money(s.contribution)],
+          ["Transactional funding fee ("+pct(s.transFee,1)+" of Closing 1 total less contribution)",money(transD)],
+          ["Buyer post-closing credit (= second-closing result below)",money(buyerCredit)]]},
+        {title:"Second closing — where the seller-carry money goes", rows:[
+          ["Seller carry proceeds","+"+money(carry)],
+          ["Transactional lender repayment (down payment covered at Closing 1"+
+            (s.contribution > 0 ? ", less buyer contribution" : "")+")","−"+money(transRepay)],
+          ["Transactional funding fee ("+pct(s.transFee,1)+")","−"+money(transD)],
+          ["First closing — buyer closing costs ("+pct(s.buyerClosing,1)+" of price)","−"+money(buyerClosingD)],
+          ["First closing — origination ("+pct(s.origination,1)+" of 1st loan)","−"+money(origD)],
+          ["First closing — agent / wholesale fee","−"+money(agentFeeD)],
+          ["First-closing costs subtotal (three lines above)",money(firstClosingCosts)],
+          ["Second closing costs (greater of "+pct(s.secondClosingPct,1)+" of seller carry or $3,000)","−"+money(secondClosingD)],
+          [payday >= 0
+            ? "Cash to buyer at second closing (payday)"
+            : "Shortfall buyer must cover at second closing",
+            money(payday)+" ("+pct(paydayPct,1)+" of price)","total"],
+          ...(payday < 0
+            ? [["Why","no delta to cover costs — out of pocket"]]
+            : [["Delta left after costs",pct(paydayPct,1)+" of price"]])]},
+        {title:"Income & debt service", rows:[
+          ["Effective rent ("+pct(s.occupancy,0)+" occupancy)",money(effRent)],
+          [ratioMode
+            ? "Monthly expenses ("+numTrim(s.expRatio)+"% of effective rent)"
+            : "Monthly expenses","−"+money(expenses)],
+          ["NOI",money(noi)],
+          ["1st lien payment",money(firstPmt)],
+          ["Seller note payment ("+duringLabel(sched)+")",money(sellerPmt)],
+          ["Combined debt service"+(sched.hasAfter ? " (during "+payTypeLabel(payType)+")" : ""),money(combined),"total"],
+          ["Cash flow"+(sched.hasAfter ? " (during "+payTypeLabel(payType)+")" : ""),money(cf)],
+          ...(sched.hasAfter ? [
+            ["Seller note payment "+afterLabel(sched)+" (principal & interest)",money(sched.after)],
+            ["Combined debt service "+afterLabel(sched),money(combinedAfter)],
+            ["Cash flow "+afterLabel(sched),money(cfAfter)],
+            ["DSCR (combined) "+afterLabel(sched),xr(div(noi,combinedAfter))]] : []),
+          ["DSCR (1st lien)",xr(div(noi,firstPmt))],
+          ["DSCR (combined)"+(sched.hasAfter ? " (during "+payTypeLabel(payType)+")" : ""),xr(div(noi,combined))],
+          ["Annual NOI",money(noi*12)],
+          ["Annual debt service"+(sched.hasAfter ? " (during "+payTypeLabel(payType)+")" : ""),money(combined*12)],
+          ...(sched.hasAfter ? [["Annual debt service "+afterLabel(sched),money(combinedAfter*12)]] : []),
+          ["Cap rate",pct(div(noi*12,s.price)*100)]]},
+        {title:"Exit / refinance", rows:[
+          ["Exit type", s.exitType === "commercial" ? "Commercial" : "Residential"],
+          ["Exit value",money(exitValue)],
+          ["Refinance loan ("+pct(s.refiLtv,1)+" LTV)",money(refiLoan)],
+          ["Seller note payment structure",payTypeLabel(payType)],
+          ...(sched.hasPeriod ? [[payTypeTitle(payType)+" period",
+            numTrim(sched.period)+" yrs of "+numTrim(s.sellerAmort)+"-yr amortization"]] : []),
+          ...(sched.hasAfter
+            ? [["Seller note payment "+afterLabel(sched)+" (principal & interest)",money(sched.after)],
+               ["Seller note balance at end of "+payTypeLabel(payType)+" period",money(sched.balAtPeriod)]]
+            : []),
+          ...((payType === "none" || payType === "io") && !sched.hasAfter
+            ? [["Seller balloon balance (full note — no principal paydown)",money(carry)]]
+            : []),
+          ["Seller note payoff","−"+money(carry)],
+          ["Cash back at refinance",money(cashBack)],
+          ["Cash left in deal",cashLeftFmt(cashLeft),"total"]]}
+      ]};
+  }},
+
+{ id:"sellerfinance", name:"Seller Finance", sub:"Seller Is the Lender",
+  intro:"<b>No bank loan — the seller is the lender.</b> The seller carries the note and the down payment, rate, and balloon are negotiated directly with the seller. If the seller wants more cash at closing, the Seller Carry-Back tab — a seller note behind a new first loan — is the other option. Estimates only; terms are whatever you and the seller agree in writing.",
+  defaults:{price:300000,downPct:10,closingPct:2,rent:3200,occupancy:95,expenses:600,tih:625,
+    expMode:"itemize",expRatio:40,
+    noteRate:6,amort:30,term:7,sellerPayType:"pi",sellerPayPeriod:7},
+  presets:[["10% Down",{}],
+           ["20% Down",{downPct:20}],
+           ["Interest-Only Balloon",{downPct:10,sellerPayType:"io",sellerPayPeriod:7,noteRate:6}]],
+  groups:[
+    {title:"Deal",fields:[F("price","Purchase price"),F("downPct","Down payment","%"),
+      F("closingPct","Closing costs","%"),F("rent","Monthly rent"),
+      F("occupancy","Occupancy","%"),
+      expItem(F("tih","Monthly taxes + insurance + HOA","$/mo"),"expMode"),
+      expToggle("expMode"),
+      expRatioField("expRatio","expMode","Expense ratio (% of effective rent)",
+        expRatioNote("expRatio",occEff,"effective rent","/mo",
+          "Expense ratio includes taxes, insurance and operating expenses — back-of-napkin estimate. HOA is included too, so the taxes + insurance + HOA input is hidden in this mode and isn't subtracted again.")),
+      expItem(F("expenses","Monthly expenses"),"expMode")]},
+    {title:"Seller note",fields:[F("noteRate","Note rate assumption","%"),
+      F("amort","Amortization","yrs"),F("term","Term / balloon","yrs"),
+      {key:"sellerPayType",label:"Seller note payment structure",type:"select",
+        options:PAY_OPTIONS,rerender:true,wide:true,
+        noteIf:function(s){ return payTypeNote(s); }},
+      payPeriodField("term","amort","term / balloon")]}
+  ],
+  compute:function(s){
+    var downD = s.downPct/100*s.price;
+    var note = s.price - downD;
+    var closingD = s.closingPct/100*s.price;
+    var cashClose = downD + closingD;
+    var payType = payTypeOf(s);
+    var sched = sellerNoteSchedule(note, s.noteRate, s.amort,
+      payType, s.sellerPayPeriod, s.term, "term / balloon");
+    var payment = sched.payment;
+    var ratioMode = s.expMode === "ratio";
+    /* Ratio mode: taxes/insurance/HOA are inside the ratio, so the
+       monthly total and cash flow count the note payment only. */
+    var totalMonthly = ratioMode ? payment : payment + s.tih;
+    var totalMonthlyAfter = sched.hasAfter
+      ? (ratioMode ? sched.after : sched.after + s.tih) : null;
+    function balanceAtYear(y){ return sched.balanceAt(y*12); }
+    var balloon = sched.balloonBalance;
+    var principalPaid = note - balloon;
+    /* Interest actually paid over the term: everything paid in,
+       less the principal those payments retired. Works for every
+       structure and period — principal-only / no-payments periods
+       contribute no interest, the P&I stretch after them does. */
+    var duringMonths = sched.hasPeriod
+      ? Math.min(sched.period, s.term)*12 : s.term*12;
+    var afterMonths = sched.after != null
+      ? Math.max(s.term - sched.period, 0)*12 : 0;
+    var totalInterest = Math.max(0,
+      sched.during*duringMonths + (sched.after || 0)*afterMonths
+      - principalPaid);
+    var effRent = s.rent * s.occupancy/100;
+    var expenses = ratioMode ? s.expRatio/100*effRent : s.expenses;
+    var noi = effRent - expenses;
+    var cf = ratioMode ? noi - payment : noi - payment - s.tih;
+    var cfAfter = sched.hasAfter
+      ? (ratioMode ? noi - sched.after : noi - sched.after - s.tih) : null;
+    var years = [1,3,5];
+    var table = '<div class="card"><h3>Seller note balance over time</h3>' +
+      '<table><thead><tr><th>Year</th><th>Balance</th><th>Principal paid</th></tr></thead><tbody>' +
+      years.map(function(y){
+        var b = balanceAtYear(y);
+        return '<tr><td>Year '+y+'</td><td>'+money(b)+'</td><td>'+money(note-b)+'</td></tr>';
+      }).join("") +
+      '<tr class="hl"><td>Balloon (year '+s.term+')</td><td>'+money(balloon)+'</td><td>'+money(principalPaid)+'</td></tr>' +
+      '</tbody></table>' +
+      '<p class="table-note">Balance assumes every payment is made on time' +
+      (sched.hasPeriod && sched.period > 0
+        ? ', '+payTypeLabel(payType)+' for the first '+numTrim(sched.period)+' years' +
+          (sched.hasAfter
+            ? ', then principal &amp; interest on the remaining balance'
+            : payType === "none" ? ' — $0/mo and the full balance due at balloon'
+            : payType === "principal" ? ' with no interest in the payment' : '')
+        : '') +
+      '. Equity at balloon is before any appreciation.</p></div>';
+    return { warnings:sched.warning ? [sched.warning] : [], extra:table,
+      kpis:[
+        {label:"Seller note", value:money(note), sub:pct(100-s.downPct,1)+" of price"},
+        {label:"Monthly payment", value:money(payment)+"/mo",
+          sub:duringLabel(sched) + (sched.hasAfter
+            ? " · "+money(sched.after)+"/mo after" : "")},
+        {label:"Cash to close", value:money(cashClose), sub:"down payment + closing costs"},
+        {label:"Balloon balance", value:money(balloon), sub:"due at year "+s.term}
+      ],
+      cards:[
+        {title:"Purchase & seller note", rows:[
+          ["Purchase price",money(s.price)],
+          ["Down payment ("+pct(s.downPct,1)+")",money(downD)],
+          ["Seller note",money(note)],
+          ["Closing costs ("+pct(s.closingPct,1)+" of price)",money(closingD)],
+          ["Cash to close",money(cashClose),"total"],
+          ["Seller cash at closing (down payment)",money(downD)]]},
+        {title:"Payment & balloon", rows:[
+          ["Monthly payment ("+duringLabel(sched)+")",money(payment)],
+          ...(sched.hasAfter ? [["Monthly payment "+afterLabel(sched)+" (principal & interest)",money(sched.after)],
+            ["Balance at end of "+payTypeLabel(payType)+" period",money(sched.balAtPeriod)]] : []),
+          ...(ratioMode ? [] : [["Taxes + insurance + HOA",money(s.tih)]]),
+          [(ratioMode ? "Total monthly (note payment only — taxes/insurance inside expense ratio)" : "Total monthly")+
+            (sched.hasAfter ? " (during "+payTypeLabel(payType)+")" : ""),money(totalMonthly),"total"],
+          ...(sched.hasAfter ? [[(ratioMode ? "Total monthly (note payment only)" : "Total monthly")+" "+afterLabel(sched),money(totalMonthlyAfter)]] : []),
+          ["Total interest over term ("+s.term+" yrs)",money(totalInterest)],
+          ["Principal paid by balloon",money(principalPaid)],
+          ["Balloon due (year "+s.term+")",money(balloon)],
+          ["Equity at balloon (before appreciation)",money(s.price-balloon)]]},
+        {title:"Operations", rows:[
+          ["Effective rent ("+pct(s.occupancy,0)+" occupancy)",money(effRent)],
+          [ratioMode
+            ? "Monthly expenses ("+numTrim(s.expRatio)+"% of effective rent)"
+            : "Monthly expenses","−"+money(expenses)],
+          ["NOI",money(noi)],
+          ["Seller note payment ("+duringLabel(sched)+")","−"+money(payment)],
+          ...(ratioMode ? [] : [["Taxes + insurance + HOA","−"+money(s.tih)]]),
+          ["Cash flow"+(sched.hasAfter ? " (during "+payTypeLabel(payType)+")" : ""),money(cf),"total"],
+          ...(sched.hasAfter ? [
+            ["Seller note payment "+afterLabel(sched)+" (principal & interest)","−"+money(sched.after)],
+            ["Cash flow "+afterLabel(sched),money(cfAfter)],
+            ["Annual cash flow "+afterLabel(sched),money(cfAfter*12)],
+            ["Cash-on-cash return "+afterLabel(sched),pct(div(cfAfter*12,cashClose)*100,1)]] : []),
+          [ratioMode ? "Coverage (rent ÷ note payment)" : "Coverage (rent ÷ total monthly)",xr(div(s.rent,totalMonthly))],
+          ["Annual cash flow"+(sched.hasAfter ? " (during "+payTypeLabel(payType)+")" : ""),money(cf*12)],
+          ["Cash-on-cash return"+(sched.hasAfter ? " (during "+payTypeLabel(payType)+")" : ""),pct(div(cf*12,cashClose)*100,1)]]}
+      ]};
+  }},
+
+{ id:"subto", name:"Subject To", sub:"Take Over Payments",
+  intro:"<b>Take over the seller's existing mortgage</b> and keep their rate and payment in place. Model the equity captured, cash to close, and monthly cash flow on the loan that's already there. If the seller's equity is more than you want to pay in cash, add a seller finance note behind the existing loan for a hybrid Subject To + Seller Finance structure.",
+  defaults:{price:350000,balance:280000,rate:3.5,remaining:24,pitia:1850,
+    cashSeller:15000,closingPct:2,agentFee:0,repairs:5000,
+    hybridNote:false,sellerNoteAmt:35000,sellerRate:0,sellerAmort:30,
+    sellerBalloon:5,sellerPayType:"pi",sellerPayPeriod:5,
+    rent:3200,vacancy:5,taxes:320,insurance:140,hoa:0,management:8,maintenance:5,capex:5,
+    expMode:"itemize",expRatio:40},
+  presets:[["Low-Rate Rental",{price:300000,balance:255000,rate:3,remaining:26,pitia:1450,cashSeller:10000,closingPct:1.7,repairs:3000,rent:2600,taxes:280,insurance:120}],
+           ["Equity Takeover",{price:425000,balance:310000,rate:4.25,remaining:22,pitia:2100,cashSeller:25000,closingPct:1.8,repairs:8000,rent:3400,taxes:390,insurance:165,hoa:75}]],
+  groups:[
+    {title:"Property & existing loan",fields:[F("price","Purchase price"),F("balance","Existing loan balance"),
+      F("rate","Existing rate","%"),F("remaining","Remaining term","yrs"),F("pitia","Monthly PITIA")]},
+    {title:"Entry",fields:[F("cashSeller","Cash to seller"),
+      {key:"closingPct",label:"Closing costs (% of purchase price)",unit:"%",
+        noteIf:function(s){
+          return numTrim(s.closingPct)+"% of "+money(s.price)+
+            " purchase price = "+money(s.closingPct/100*s.price)+".";
+        }},
+      F("agentFee","Agent commission / wholesale fee"),
+      F("repairs","Repairs / make-ready")]},
+    {title:"Hybrid seller note (optional)",fields:[
+      {key:"hybridNote",label:"Add seller finance note (hybrid: Subject To + Seller Finance)",
+        type:"checkbox",rerender:true,wide:true},
+      {key:"sellerNoteAmt",label:"Seller note amount",
+        showIf:function(s){ return !!s.hybridNote; },
+        noteIf:function(s){
+          var eq = s.price - s.balance;
+          return money(s.sellerNoteAmt)+" is "+pct(div(s.sellerNoteAmt,eq)*100,1)+
+            " of the "+money(eq)+" equity (price − existing balance).";
+        }},
+      {key:"sellerRate",label:"Seller note rate",unit:"%",
+        showIf:function(s){ return !!s.hybridNote; }},
+      {key:"sellerAmort",label:"Seller note amortization",unit:"yrs",
+        showIf:function(s){ return !!s.hybridNote; }},
+      {key:"sellerBalloon",label:"Seller note balloon",unit:"yrs",
+        showIf:function(s){ return !!s.hybridNote; }},
+      {key:"sellerPayType",label:"Seller note payment structure",type:"select",
+        options:PAY_OPTIONS,rerender:true,wide:true,
+        showIf:function(s){ return !!s.hybridNote; },
+        noteIf:function(s){ return payTypeNote(s); }},
+      payPeriodField("sellerBalloon","sellerAmort","seller note balloon",
+        function(s){ return !!s.hybridNote; })]},
+    {title:"Operations",fields:[F("rent","Monthly rent"),F("vacancy","Vacancy","%"),
+      expToggle("expMode"),
+      expRatioField("expRatio","expMode","Expense ratio (% of effective rent)",
+        expRatioNote("expRatio",vacEff,"effective rent","/mo",
+          "Expense ratio includes taxes, insurance and operating expenses — back-of-napkin estimate. HOA is included too; cash flow subtracts principal & interest only, so nothing is double-counted against PITIA.")),
+      expItem(F("taxes","Monthly taxes"),"expMode"),
+      expItem(F("insurance","Monthly insurance"),"expMode"),
+      expItem(F("hoa","HOA","$/mo"),"expMode"),
+      expItem(F("management","Management (% of rent)","%"),"expMode"),
+      expItem(F("maintenance","Maintenance (% of rent)","%"),"expMode"),
+      expItem(F("capex","CapEx (% of rent)","%"),"expMode")]}
+  ],
+  compute:function(s){
+    var equity = s.price - s.balance;
+    var closingD = s.closingPct/100*s.price;
+    var cashClose = s.cashSeller + closingD + s.agentFee + s.repairs;
+    /* Hybrid: a seller finance note behind the existing loan, taken
+       against the seller's equity. Cash to seller stays whatever is
+       entered — cash + note is the equity split, checked below. */
+    var hybrid = !!s.hybridNote;
+    var noteAmt = hybrid ? s.sellerNoteAmt : 0;
+    var payType = payTypeOf(s);
+    var sched = sellerNoteSchedule(noteAmt, s.sellerRate, s.sellerAmort,
+      payType, s.sellerPayPeriod, s.sellerBalloon, "seller note balloon");
+    var notePmt = hybrid ? sched.payment : 0;
+    var noteBalloon = hybrid ? sched.balloonBalance : 0;
+    var equitySplit = s.cashSeller + noteAmt;
+    var effRent = s.rent*(1 - s.vacancy/100);
+    var ratioMode = s.expMode === "ratio";
+    var opex = ratioMode ? s.expRatio/100*effRent
+      : s.taxes + s.insurance + s.hoa
+        + (s.management + s.maintenance + s.capex)/100*s.rent;
+    var noi = effRent - opex;
+    var pi = pmt(s.balance, s.rate, s.remaining);
+    /* Seller note payment is debt service in both expense modes:
+       itemize CF = NOI − existing P&I − note payment; ratio mode
+       NOI already carries taxes/insurance, same subtraction. */
+    var cf = noi - pi - notePmt;
+    var cfAfter = hybrid && sched.hasAfter ? noi - pi - sched.after : null;
+    var paydown = s.balance - balanceAfter(s.balance, s.rate, s.remaining, 12);
+    var warnings = [];
+    if (hybrid && sched.warning) warnings.push(sched.warning);
+    if (equitySplit > equity)
+      warnings.push('Heads up: cash to seller ('+money(s.cashSeller)+')'+
+        (hybrid ? ' plus the seller note ('+money(noteAmt)+')' : '')+
+        ' comes to '+money(equitySplit)+', which is more than the '+
+        money(equity)+' of equity in the deal (price − existing balance). '+
+        'Lower the cash, the note, or both so the split fits inside the equity.');
+    return { warnings:warnings,
+      footnote: (ratioMode
+        ? "Cash flow subtracts the existing loan's principal & interest (computed from balance, rate, and remaining term). Expense ratio includes taxes, insurance and operating expenses — back-of-napkin estimate. Operating expenses are your expense ratio applied to effective rent, so taxes, insurance, and HOA aren't double-counted against PITIA."
+        : "Cash flow subtracts the existing loan's principal & interest (computed from balance, rate, and remaining term) — taxes, insurance, and HOA are already counted in operating expenses, so they aren't double-counted against PITIA.") +
+        (hybrid
+          ? " Hybrid structure: the seller note sits behind the existing loan against the seller's equity, and its payment is subtracted in cash flow on top of the existing principal & interest."+
+            (sched.hasAfter
+              ? " The note payment is "+payTypeLabel(payType)+" for the first "+numTrim(sched.period)+" years, then principal & interest on the remaining balance."
+              : "")+
+            " The note balance shown is what's due at the "+numTrim(s.sellerBalloon)+"-year balloon if every payment is made on time."
+          : ""),
+      kpis:[
+        {label:"Equity captured", value:money(equity)},
+        {label:"Cash to close", value:money(cashClose)},
+        {label:"Cash flow", value:money(cf)+"/mo", cls:cfClass(cf),
+          sub:hybrid && sched.hasAfter
+            ? "during "+payTypeLabel(payType)+" · "+money(cfAfter)+"/mo after"
+            : hybrid ? "after existing P&I + seller note" : ""},
+        {label:"Cash-on-cash return", value:pct(div(cf*12,cashClose)*100,1)}
+      ],
+      cards:[
+        {title:"Entry", rows:[
+          ["Purchase price",money(s.price)],
+          ["Existing loan balance taken over",money(s.balance)],
+          ["Equity captured",money(equity)],
+          ["Cash to seller",money(s.cashSeller)],
+          ["Closing costs ("+pct(s.closingPct,1)+" of price)",money(closingD)],
+          ["Agent commission / wholesale fee",money(s.agentFee)],
+          ["Repairs / make-ready",money(s.repairs)],
+          ["Total cash to close",money(cashClose),"total"]]},
+        ...(hybrid ? [{title:"Hybrid seller note (Subject To + Seller Finance)", rows:[
+          ["Seller note amount ("+pct(div(noteAmt,equity)*100,1)+" of equity)",money(noteAmt)],
+          ["Seller note rate",pct(s.sellerRate,2)],
+          ["Amortization / balloon",numTrim(s.sellerAmort)+" yrs / "+numTrim(s.sellerBalloon)+" yrs"],
+          ["Payment structure",payTypeLabel(payType)],
+          ...(sched.hasPeriod ? [[payTypeTitle(payType)+" period",
+            numTrim(sched.period)+" yrs of "+numTrim(s.sellerBalloon)+"-yr balloon"]] : []),
+          ["Seller note payment ("+duringLabel(sched)+")",money(notePmt)+"/mo"],
+          ...(sched.hasAfter ? [["Seller note payment "+afterLabel(sched)+" (principal & interest)",money(sched.after)+"/mo"],
+            ["Seller note balance at end of "+payTypeLabel(payType)+" period",money(sched.balAtPeriod)]] : []),
+          ["Seller note balloon balance (year "+numTrim(s.sellerBalloon)+")",money(noteBalloon)],
+          ["Equity split — cash to seller + seller note",
+            money(s.cashSeller)+" + "+money(noteAmt)+" = "+money(equitySplit)],
+          ["Total equity (price − existing balance)",money(equity)],
+          ["Equity remaining after cash + note",money(equity - equitySplit),"total"]]}] : []),
+        {title:"Monthly", rows:[
+          ["Effective rent (after vacancy)",money(effRent)],
+          [ratioMode
+            ? "Operating expenses ("+numTrim(s.expRatio)+"% of effective rent)"
+            : "Operating expenses","−"+money(opex)],
+          ["NOI",money(noi)],
+          ["Existing PITIA",money(s.pitia)],
+          ["Existing principal & interest (computed)",money(pi)],
+          ...(hybrid
+            ? [["Seller note payment ("+duringLabel(sched)+")","−"+money(notePmt)]]
+            : []),
+          ["Cash flow"+(hybrid && sched.hasAfter ? " (during "+payTypeLabel(payType)+")" : ""),money(cf),"total"],
+          ...(hybrid && sched.hasAfter ? [
+            ["Seller note payment "+afterLabel(sched)+" (principal & interest)","−"+money(sched.after)],
+            ["Cash flow "+afterLabel(sched),money(cfAfter)],
+            ["Annual cash flow "+afterLabel(sched),money(cfAfter*12)],
+            ["Cash-on-cash return "+afterLabel(sched),pct(div(cfAfter*12,cashClose)*100,1)]] : []),
+          ["Annual cash flow"+(hybrid && sched.hasAfter ? " (during "+payTypeLabel(payType)+")" : ""),money(cf*12)],
+          ["Cash-on-cash return"+(hybrid && sched.hasAfter ? " (during "+payTypeLabel(payType)+")" : ""),pct(div(cf*12,cashClose)*100,1)],
+          ["Equity paydown (year 1)",money(paydown)]]}
+      ]};
+  }}
+];
+
+/* ---------- state ---------- */
+var state = {}, activeId = "dscrbridge", advancedOpen = false;
+TABS.forEach(function(t){ state[t.id] = Object.assign({}, t.defaults); });
+function activeGroups(tab){ return tab.groupsFor ? tab.groupsFor(state[tab.id]) : tab.groups; }
+function activePresets(tab){ return tab.presetsFor ? tab.presetsFor(state[tab.id]) : tab.presets; }
+function activeIntro(tab){ return tab.introFor ? tab.introFor(state[tab.id]) : tab.intro; }
+function tabById(id){ for (var i=0;i<TABS.length;i++) if (TABS[i].id===id) return TABS[i]; return null; }
+
+/* load shared scenario: ?tab=morby&price=350000&... */
+(function loadParams(){
+  try {
+    var q = new URLSearchParams(window.location.search);
+    var t = q.get("tab");
+    if (t && tabById(t)) activeId = t;
+    var tab = tabById(activeId);
+    Object.keys(tab.defaults).forEach(function(k){
+      if (!q.has(k)) return;
+      var v = q.get(k), d = tab.defaults[k];
+      if (typeof d === "boolean") state[activeId][k] = (v === "1" || v === "true");
+      else if (typeof d === "string") state[activeId][k] = v;
+      else if (isFinite(parseFloat(v))) state[activeId][k] = parseFloat(v);
+    });
+    if (["carryback","morby","sellerfinance","subto"].indexOf(activeId) >= 0){
+      if (!q.has("sellerPayType") &&
+          (q.get("sellerIO") === "1" || q.get("sellerIO") === "true"))
+        state[activeId].sellerPayType = "io";
+      if (["pi","io","principal","none"].indexOf(state[activeId].sellerPayType) < 0)
+        state[activeId].sellerPayType = "pi";
+      /* Seller Finance's old interest-only period param. */
+      if (!q.has("sellerPayPeriod") && q.has("ioPeriod") &&
+          "sellerPayPeriod" in tab.defaults &&
+          isFinite(parseFloat(q.get("ioPeriod"))))
+        state[activeId].sellerPayPeriod = parseFloat(q.get("ioPeriod"));
+    }
+    ["expMode","d_expMode","m_expMode","c_expMode","b_expMode"].forEach(function(k){
+      if (k in tab.defaults &&
+          ["itemize","ratio"].indexOf(state[activeId][k]) < 0)
+        state[activeId][k] = tab.defaults[k];
+    });
+    if (activeId === "carryback" && !q.has("downPct"))
+      state.carryback.downPct = Math.round(
+        (100 - state.carryback.firstPct - state.carryback.sellerPct)*100)/100;
+  } catch(e){}
+  var at = tabById(activeId);
+  if (at && at.subToggle && !at.subToggle.some(function(o){ return o[0] === state[activeId].sub; }))
+    state[activeId].sub = at.subToggle[0][0];
+  if (at && at.typeToggle && !at.typeToggle.options.some(function(o){ return o[0] === state[activeId][at.typeToggle.key]; }))
+    state[activeId][at.typeToggle.key] = at.typeToggle.options[0][0];
+})();
+
+/* ---------- rendering ---------- */
+var tabsEl = document.getElementById("tabs"),
+    calcEl = document.getElementById("calculator"),
+    belowEl = document.getElementById("below");
+
+function renderTabs(){
+  tabsEl.innerHTML = TABS.map(function(t){
+    return '<button type="button" class="tab'+(t.featured?" featured":"")+'" role="tab" data-tab="'+t.id+'" aria-selected="'+(t.id===activeId)+'"><b>'+esc(t.name)+'</b><span>'+esc(t.sub)+'</span></button>';
+  }).join("");
+  Array.prototype.forEach.call(tabsEl.querySelectorAll("[data-tab]"), function(b){
+    b.addEventListener("click", function(){
+      activeId = b.getAttribute("data-tab");
+      renderTabs(); renderCalc();
+    });
+  });
+}
+function fieldHtml(f, s){
+  if (f.showIf && !f.showIf(s)) return "";
+  var v = s[f.key];
+  if (f.type === "display")
+    return '<div class="field wide"><label data-display-label-for="'+f.key+'">'+
+      esc(f.labelIf ? f.labelIf(s) : f.label)+'</label>' +
+      '<div class="display-value" data-display-value-for="'+f.key+'">'+
+      esc(f.valueIf ? f.valueIf(s) : v)+'</div>' +
+      (f.note ? '<p class="field-note">'+esc(f.note)+'</p>' : "") + '</div>';
+  var flabel = f.labelIf ? f.labelIf(s) : f.label;
+  if (f.type === "checkbox")
+    return '<div class="field'+(f.wide?" wide":"")+'"><label class="check"><input type="checkbox" data-key="'+f.key+'"'+(v?" checked":"")+'>'+esc(flabel)+'</label></div>';
+  if (f.type === "segmented")
+    return '<div class="field'+(f.wide?" wide":"")+'"><label>'+esc(flabel)+'</label>' +
+      '<div class="segmented" role="group" aria-label="'+esc(f.label)+'">' +
+      f.options.map(function(o){
+        return '<button type="button" class="segbtn" data-segkey="'+f.key+'" data-segvalue="'+esc(o[0])+'" aria-pressed="'+(o[0]===String(v))+'">'+esc(o[1])+'</button>';
+      }).join("") + '</div></div>';
+  if (f.type === "select"){
+    var locked = !!(f.disabledIf && f.disabledIf(s));
+    var note = f.noteIf ? f.noteIf(s) : "";
+    return '<div class="field'+(f.wide?" wide":"")+'"><label for="f-'+f.key+'">'+esc(flabel)+'</label><div class="inputbox"><select id="f-'+f.key+'" data-key="'+f.key+'"'+(locked?" disabled":"")+'>' +
+      f.options.map(function(o){ return '<option value="'+esc(o[0])+'"'+(o[0]===String(v)?" selected":"")+'>'+esc(o[1])+'</option>'; }).join("") +
+      '</select></div>' +
+      (note ? '<p class="field-note" data-note-for="'+f.key+'">'+esc(note)+'</p>' : "") + '</div>';
+  }
+  var fnoteText = f.noteIf ? f.noteIf(s) : f.note;
+  var fnote = fnoteText ? '<p class="field-note" data-note-for="'+f.key+'">'+esc(fnoteText)+'</p>' : "";
+  if ((f.unit||"$") === "$")
+    return '<div class="field'+(f.wide?" wide":"")+'"><label for="f-'+f.key+'">'+esc(flabel)+'</label><div class="inputbox has-prefix"><span class="prefix">$</span>' +
+      '<input id="f-'+f.key+'" data-key="'+f.key+'" type="number" inputmode="decimal" step="any" value="'+esc(v)+'"></div>'+fnote+'</div>';
+  return '<div class="field'+(f.wide?" wide":"")+'"><label for="f-'+f.key+'">'+esc(flabel)+'</label><div class="inputbox">' +
+    '<input id="f-'+f.key+'" data-key="'+f.key+'" type="number" inputmode="decimal" step="any" value="'+esc(v)+'">' +
+    '<span class="unit">'+esc(f.unit)+'</span></div>'+fnote+'</div>';
+}
+function inputsHtml(tab){
+  var s = state[tab.id];
+  return activeGroups(tab).map(function(g){
+    var fields = g.fields.map(function(f){ return fieldHtml(f,s); }).join("");
+    var gnote = g.noteIf ? g.noteIf(s) : "";
+    if (g.details)
+      return '<details class="group" id="advancedGroup"'+(advancedOpen?" open":"")+'><summary>'+esc(g.title)+'</summary><div class="fields">'+fields+'</div></details>';
+    return '<div class="group"><h3>'+esc(g.title)+'</h3>' +
+      (gnote ? '<p class="group-note">'+esc(gnote)+'</p>' : "") +
+      '<div class="fields">'+fields+'</div></div>';
+  }).join("") +
+  '<p class="assump">Rates, fees, and leverage are assumptions for illustration only — not a rate quote or an offer to lend. Business-purpose investment property only.</p>';
+}
+function resultsHtml(tab){
+  var r = tab.compute(state[tab.id]);
+  var html = "";
+  if (r.warnings && r.warnings.length)
+    html += r.warnings.map(function(w){ return '<div class="warn" role="alert">'+w+'</div>'; }).join("");
+  if (r.kpis && r.kpis.length)
+    html += '<div class="kpis">' + r.kpis.map(function(k){
+      return '<div class="kpi"><div class="k-label">'+esc(k.label)+'</div><div class="k-value '+(k.cls||"")+'">'+esc(k.value)+'</div>' +
+        (k.sub ? '<div class="k-sub">'+esc(k.sub)+'</div>' : "") + '</div>';
+    }).join("") + '</div>';
+  if (r.optionsHtml) html += r.optionsHtml;
+  (r.cards||[]).forEach(function(c){
+    html += '<div class="card"><h3>'+esc(c.title)+'</h3>' + c.rows.map(function(row){
+      return '<div class="row'+(row[2]==="total"?" total":row[2]==="strong"?" strong":"")+'"><span>'+esc(row[0])+'</span><span class="v">'+esc(row[1])+'</span></div>';
+    }).join("") + '</div>';
+  });
+  if (r.extra) html += r.extra;
+  if (r.footnote) html += '<p class="assump">'+esc(r.footnote)+'</p>';
+  return html;
+}
+function updateResults(){
+  var el = document.getElementById("results");
+  if (el) el.innerHTML = resultsHtml(tabById(activeId));
+  updateSendSummary();
+}
+function bindInputs(tab){
+  var adv = document.getElementById("advancedGroup");
+  if (adv) adv.addEventListener("toggle", function(){ advancedOpen = adv.open; });
+  Array.prototype.forEach.call(calcEl.querySelectorAll("[data-segkey]"), function(b){
+    b.addEventListener("click", function(){
+      var key = b.getAttribute("data-segkey"), val = b.getAttribute("data-segvalue");
+      state[activeId][key] = val;
+      var col = document.getElementById("inputsCol");
+      col.innerHTML = inputsHtml(tab);
+      bindInputs(tab);
+      var again = calcEl.querySelector('[data-segkey="'+key+'"][data-segvalue="'+val+'"]');
+      if (again) again.focus();
+      updateResults();
+    });
+  });
+  Array.prototype.forEach.call(calcEl.querySelectorAll("[data-key]"), function(inp){
+    var key = inp.getAttribute("data-key");
+    var field = null;
+    activeGroups(tab).forEach(function(g){ g.fields.forEach(function(f){ if (f.key === key) field = f; }); });
+    function apply(){
+      var wasFull = activeId === "flip" && flipFull(state[activeId]);
+      var oldVal = state[activeId][key];
+      if (inp.type === "checkbox") state[activeId][key] = inp.checked;
+      else if (inp.tagName === "SELECT") state[activeId][key] = inp.value;
+      else { var n = parseFloat(inp.value); state[activeId][key] = isFinite(n) ? n : 0; }
+      /* Seller-note period defaults to the full balloon/term: while
+         it still equals the old term, editing the term carries the
+         period with it, so the structure keeps running to the
+         balloon until the user sets a shorter period themselves.
+         Morby has no balloon field, so its period tracks the
+         amortization term. */
+      var termKey = {carryback:"sellerTerm",morby:"sellerAmort",
+        sellerfinance:"term",subto:"sellerBalloon"}[activeId];
+      if (key === termKey && state[activeId].sellerPayPeriod === oldVal){
+        state[activeId].sellerPayPeriod = state[activeId][key];
+        var periodInp = calcEl.querySelector('[data-key="sellerPayPeriod"]');
+        if (periodInp) periodInp.value = state[activeId].sellerPayPeriod;
+      }
+      /* Morby: 1st loan financing % and down payment % are linked —
+         they always sum to 100. Editing either one auto-calculates
+         the other (80% first loan -> 20% down; 70% down -> 30% first). */
+      if (activeId === "morby" && (key === "firstFin" || key === "down")){
+        var other = key === "firstFin" ? "down" : "firstFin";
+        state[activeId][other] =
+          Math.round((100 - state[activeId][key])*100)/100;
+        var otherInp = calcEl.querySelector('[data-key="'+other+'"]');
+        if (otherInp) otherInp.value = state[activeId][other];
+      }
+      /* Seller Carry-Back: first % + seller % + down % = 100.
+         Editing down % adjusts seller % (floored at 0); editing
+         first % or seller % adjusts down %. */
+      if (activeId === "carryback" &&
+          ["firstPct","sellerPct","downPct"].indexOf(key) >= 0){
+        var cb = state[activeId], otherKey, otherVal;
+        if (key === "downPct"){
+          otherKey = "sellerPct";
+          otherVal = Math.max(0,
+            Math.round((100 - cb.firstPct - cb.downPct)*100)/100);
+        } else {
+          otherKey = "downPct";
+          otherVal = Math.round((100 - cb.firstPct - cb.sellerPct)*100)/100;
+        }
+        cb[otherKey] = otherVal;
+        var otherCbInp = calcEl.querySelector('[data-key="'+otherKey+'"]');
+        if (otherCbInp) otherCbInp.value = otherVal;
+      }
+      /* Keep computed field notes (e.g. down payment $) current. */
+      activeGroups(tab).forEach(function(g){
+        g.fields.forEach(function(f){
+          if (f.noteIf){
+            var noteEl = calcEl.querySelector('[data-note-for="'+f.key+'"]');
+            if (noteEl) noteEl.textContent = f.noteIf(state[activeId]);
+          }
+          if (f.type === "display"){
+            var dLabel = calcEl.querySelector('[data-display-label-for="'+f.key+'"]');
+            if (dLabel && f.labelIf) dLabel.textContent = f.labelIf(state[activeId]);
+            var dValue = calcEl.querySelector('[data-display-value-for="'+f.key+'"]');
+            if (dValue && f.valueIf) dValue.textContent = f.valueIf(state[activeId]);
+          }
+        });
+      });
+      /* Manual 100/100 entry locks experience/credit at 10+ / 720+;
+         dropping either funding % below 100 unlocks them (values stay). */
+      var lockChanged = false;
+      if (activeId === "flip"){
+        enforceFlip(state[activeId]);
+        lockChanged = wasFull !== flipFull(state[activeId]);
+      }
+      if ((field && field.rerender) || lockChanged){
+        var selStart = null, selEnd = null;
+        try { selStart = inp.selectionStart; selEnd = inp.selectionEnd; } catch(e){}
+        var col = document.getElementById("inputsCol");
+        col.innerHTML = inputsHtml(tab);
+        bindInputs(tab);
+        var again = calcEl.querySelector('[data-key="'+key+'"]');
+        if (again){
+          again.focus();
+          try { if (selStart != null) again.setSelectionRange(selStart, selEnd); } catch(e){}
+        }
+      }
+      updateResults();
+    }
+    inp.addEventListener("input", apply);
+    if (inp.type === "checkbox" || inp.tagName === "SELECT")
+      inp.addEventListener("change", apply);
+  });
+}
+function renderCalc(){
+  var tab = tabById(activeId);
+  /* Covers preset, reset, tab switch, and shared-scenario load. */
+  if (activeId === "flip") enforceFlip(state[activeId]);
+  /* Morby presets/reset/shared loads: down payment follows the
+     1st loan financing % (the two always sum to 100). */
+  if (activeId === "morby")
+    state[activeId].down =
+      Math.round((100 - state[activeId].firstFin)*100)/100;
+  if (tab.defaults.sellerPayType &&
+      ["pi","io","principal","none"].indexOf(state[activeId].sellerPayType) < 0)
+    state[activeId].sellerPayType = "pi";
+  var presets = activePresets(tab);
+  var toggle = "";
+  if (tab.subToggle){
+    toggle = '<div class="subtoggle" role="tablist" aria-label="Calculator">' +
+      tab.subToggle.map(function(o){
+        return '<button type="button" class="subbtn" role="tab" data-sub="'+o[0]+'" aria-selected="'+(state[activeId].sub === o[0])+'">'+esc(o[1])+'</button>';
+      }).join("") + '</div><br>';
+  }
+  if (tab.typeToggle && state[activeId].sub === tab.typeToggle.showIfSub){
+    toggle += '<div class="type-row"><span class="type-label" id="typeLabel">'+esc(tab.typeToggle.label)+'</span>' +
+      '<div class="subtoggle" role="tablist" aria-labelledby="typeLabel">' +
+      tab.typeToggle.options.map(function(o){
+        return '<button type="button" class="subbtn" role="tab" data-typeopt="'+o[0]+'" aria-selected="'+(state[activeId][tab.typeToggle.key] === o[0])+'">'+esc(o[1])+'</button>';
+      }).join("") + '</div></div>';
+  }
+  var tools = "";
+  if (presets){
+    tools = '<div class="tools"><span class="tools-label">Example scenarios:</span>' +
+      presets.map(function(p,i){
+        return '<button type="button" class="pill" data-preset="'+i+'">'+esc(p[0])+'</button>';
+      }).join("") +
+      '<button type="button" class="pill" id="resetBtn">Reset</button></div>';
+  }
+  calcEl.innerHTML = toggle +
+    '<p class="tab-intro">'+activeIntro(tab)+'</p>' + tools +
+    '<div class="grid"><div id="inputsCol">' + inputsHtml(tab) + '</div>' +
+    '<div class="results" id="results"></div></div>';
+  Array.prototype.forEach.call(calcEl.querySelectorAll("[data-sub]"), function(b){
+    b.addEventListener("click", function(){
+      state[activeId].sub = b.getAttribute("data-sub");
+      renderCalc();
+    });
+  });
+  Array.prototype.forEach.call(calcEl.querySelectorAll("[data-typeopt]"), function(b){
+    b.addEventListener("click", function(){
+      state[activeId][tab.typeToggle.key] = b.getAttribute("data-typeopt");
+      renderCalc();
+      var again = calcEl.querySelector('[data-typeopt="'+b.getAttribute("data-typeopt")+'"]');
+      if (again) again.focus();
+    });
+  });
+  Array.prototype.forEach.call(calcEl.querySelectorAll("[data-preset]"), function(b){
+    b.addEventListener("click", function(){
+      var p = presets[parseInt(b.getAttribute("data-preset"),10)];
+      state[activeId] = tab.presetsFor
+        ? Object.assign({}, state[activeId], p[1])
+        : Object.assign({}, tab.defaults, p[1]);
+      renderCalc();
+    });
+  });
+  var reset = document.getElementById("resetBtn");
+  if (reset) reset.addEventListener("click", function(){
+    state[activeId] = tab.resetFor
+      ? Object.assign({}, state[activeId], tab.resetFor(state[activeId]))
+      : Object.assign({}, tab.defaults);
+    renderCalc();
+  });
+  bindInputs(tab);
+  updateResults();
+  renderBelow();
+}
+
+/* ---------- below calculator ---------- */
+function scenarioQuery(){
+  var tab = tabById(activeId), s = state[activeId], parts = ["tab=" + encodeURIComponent(activeId)];
+  function push(k){
+    parts.push(encodeURIComponent(k) + "=" + encodeURIComponent(s[k] === true ? "1" : s[k] === false ? "0" : s[k]));
+  }
+  if (activeId === "dscrbridge" && s.sub === "dscr"){
+    /* Property type plus every DSCR input across all three types, so a
+       copied scenario reopens each type exactly as it was left. */
+    push("sub"); push("d_type");
+    [DSCR_DEFAULTS, MF_DEFAULTS, COM_DEFAULTS].forEach(function(d){
+      Object.keys(d).forEach(push);
+    });
+  } else {
+    Object.keys(tab.defaults).forEach(function(k){
+      /* Fix & Flip always carries experience/credit in a copied scenario. */
+      if (activeId === "flip" && (k === "experience" || k === "creditScore")) push(k);
+      else if (k === "sellerPayType" || k === "sellerPayPeriod") push(k);
+      else if (k === "expMode" || k === "expRatio" ||
+               k === "b_expMode" || k === "b_expRatio") push(k);
+      else if (activeId === "carryback" && k === "downPct") push(k);
+      else if (String(s[k]) !== String(tab.defaults[k])) push(k);
+    });
+  }
+  return "?" + parts.join("&");
+}
+/* ---------- send my numbers ---------- */
+var sendState = {name:"",email:"",phone:"",address:"",city:"",state:"",
+  credit:"",properties:"",note:"",consent:false};
+var sendOpen = false;
+/* Direct-send state: in flight while the POST is out, then marked
+   sent for the exact submission that went through. Editing the
+   form or the calculator numbers clears the sent mark so a
+   changed scenario can be sent again. */
+var sendInFlight = false, sendSent = false, sendSentKey = null;
+var SEND_SUCCESS = "Sent — Maple & Millwood has your numbers. We'll be in touch.";
+function setSendButtonState(){
+  var btn = document.getElementById("sendSubmitBtn");
+  if (!btn) return;
+  if (sendInFlight){ btn.disabled = true; btn.textContent = "Sending…"; }
+  else if (sendSent){ btn.disabled = true; btn.textContent = "Sent"; }
+  else { btn.disabled = false; btn.textContent = "Send my numbers"; }
+}
+function clearSentMark(){
+  if (!sendSent || sendInFlight) return;
+  sendSent = false; sendSentKey = null;
+  var status = document.getElementById("sendStatus");
+  if (status && status.textContent === SEND_SUCCESS) status.textContent = "";
+  setSendButtonState();
+}
+function scenarioTitle(){
+  var tab = tabById(activeId), s = state[activeId], parts = [tab.name];
+  if (tab.subToggle){
+    var sub = tab.subToggle.filter(function(o){ return o[0] === s.sub; })[0];
+    if (sub) parts.push(sub[1]);
+    if (tab.typeToggle && s.sub === tab.typeToggle.showIfSub){
+      var ty = tab.typeToggle.options.filter(function(o){
+        return o[0] === s[tab.typeToggle.key]; })[0];
+      if (ty) parts.push(ty[1]);
+    }
+  }
+  return parts.join(" · ");
+}
+function fieldValueText(f, s){
+  var v = s[f.key];
+  if (f.type === "display") return f.valueIf ? f.valueIf(s) : String(v);
+  if (f.type === "checkbox") return v ? "Yes" : "No";
+  if (f.type === "select" || f.type === "segmented"){
+    var o = (f.options||[]).filter(function(x){ return x[0] === String(v); })[0];
+    return o ? o[1] : String(v);
+  }
+  var unit = f.unit || "$";
+  if (unit === "$") return money(v);
+  if (unit === "%") return numTrim(v) + "%";
+  if (unit === "$/mo") return money(v) + "/mo";
+  if (unit === "$/yr") return money(v) + "/yr";
+  return numTrim(v) + " " + unit;
+}
+function summaryData(){
+  var tab = tabById(activeId), s = state[activeId], inputs = [];
+  activeGroups(tab).forEach(function(g){
+    g.fields.forEach(function(f){
+      if (f.showIf && !f.showIf(s)) return;
+      var label = f.labelIf ? f.labelIf(s) : f.label;
+      inputs.push([label, fieldValueText(f, s)]);
+    });
+  });
+  var r = tab.compute(s);
+  var outputs = (r.kpis||[]).map(function(k){
+    return [k.label, k.value + (k.sub ? " (" + k.sub + ")" : "")];
+  });
+  return {title:scenarioTitle(), inputs:inputs, outputs:outputs};
+}
+function summaryText(){
+  var d = summaryData(), lines = [
+    "Maple & Millwood Deal Calculator — " + d.title, "", "Your numbers:"];
+  d.inputs.forEach(function(r){ lines.push("- " + r[0] + ": " + r[1]); });
+  lines.push("", "Results:");
+  d.outputs.forEach(function(r){ lines.push("- " + r[0] + ": " + r[1]); });
+  /* Portfolio size is asked on every tab except Fix & Flip, where
+     experience is already captured in the calculator itself. */
+  if (activeId !== "flip" && sendState.properties !== "")
+    lines.push("", "Properties currently owned: " + sendState.properties);
+  lines.push("", "Scenario settings: " + scenarioQuery());
+  return lines.join("\n");
+}
+/* Full submission as plain text: every form field plus the
+   calculator scenario. This is the email body (and the copy
+   fallback), so keep it concise and readable. */
+function submissionText(){
+  var d = summaryData(), lines = [
+    "Deal Calculator Submission — " + d.title, "",
+    "Name: " + sendState.name.trim(),
+    "Email: " + sendState.email.trim(),
+    "Phone: " + sendState.phone.trim(),
+    "Middle credit score: " + String(sendState.credit).trim()];
+  if (activeId !== "flip")
+    lines.push("Properties currently owned: " +
+      String(sendState.properties).trim());
+  lines.push(
+    "Property address: " + sendState.address.trim(),
+    "Property city: " + sendState.city.trim(),
+    "Property state: " + sendState.state,
+    "Anything else we should know: " + sendState.note.trim(),
+    "Agreed to be contacted about this deal: " +
+      (sendState.consent ? "Yes" : "No"),
+    "", "Calculator scenario — " + d.title, "", "Your numbers:");
+  d.inputs.forEach(function(r){ lines.push("- " + r[0] + ": " + r[1]); });
+  lines.push("", "Results:");
+  d.outputs.forEach(function(r){ lines.push("- " + r[0] + ": " + r[1]); });
+  return lines.join("\n");
+}
+function summaryHtml(){
+  var d = summaryData();
+  function rows(list){
+    return '<div class="sum-grid">' + list.map(function(r){
+      return '<div class="row"><span>'+esc(r[0])+'</span><span class="v">'+esc(r[1])+'</span></div>';
+    }).join("") + '</div>';
+  }
+  var extra = (activeId !== "flip" && sendState.properties !== "")
+    ? '<p class="sum-head">About you</p>' +
+      rows([["Properties currently owned", sendState.properties]])
+    : "";
+  return '<h4>'+esc(d.title)+'</h4>' +
+    '<p class="sum-sub">These exact numbers from the calculator are attached to your submission and update as you change them.</p>' +
+    '<p class="sum-head">Results</p>' + rows(d.outputs) +
+    '<p class="sum-head">Your numbers</p>' + rows(d.inputs) + extra;
+}
+function updateSendSummary(){
+  var el = document.getElementById("sendSummary");
+  if (el) el.innerHTML = summaryHtml();
+  var hidden = document.getElementById("sendScenario");
+  if (hidden) hidden.value = summaryText();
+  /* Keep the sent mark honest across re-renders and calculator
+     edits: it only sticks while the form still shows the exact
+     submission that was sent. */
+  if (sendSent){
+    var key = null;
+    try { key = submissionText(); } catch(e) {}
+    var status = document.getElementById("sendStatus");
+    if (key !== sendSentKey){
+      sendSent = false; sendSentKey = null;
+      if (status && status.textContent === SEND_SUCCESS)
+        status.textContent = "";
+    } else if (status && !status.textContent){
+      status.textContent = SEND_SUCCESS;
+    }
+  }
+  setSendButtonState();
+}
+function creditError(v){
+  if (v === "" || v == null) return "Enter your actual middle credit score (for example, 720).";
+  if (!/^\d+$/.test(String(v).trim()))
+    return "Enter the exact score as a whole number — no ranges.";
+  var n = parseInt(v, 10);
+  if (n < 300 || n > 850) return "Middle credit score must be between 300 and 850.";
+  return "";
+}
+function renderBelow(){
+  var stateOptions = '<option value="">Select state</option>' + STATES.map(function(st){
+    return '<option value="'+st[0]+'"'+(sendState.state === st[0] ? " selected" : "")+'>'+esc(st[1])+'</option>';
+  }).join("");
+  belowEl.innerHTML =
+    '<div class="below-row">' +
+    '<button type="button" class="btn ghost small" id="copyBtn">Copy Scenario Settings</button>' +
+    '<a class="btn small" href="#sendNumbers">Explore Your Options With These Numbers</a>' +
+    '<span class="copy-note">Copy these numbers to your notepad or a new tab to save or share this scenario.</span>' +
+    '<span class="copied" id="copiedMsg" aria-live="polite"></span>' +
+    '</div>' +
+    '<details class="send" id="sendNumbers"'+(sendOpen ? " open" : "")+'><summary>Send my numbers to Maple &amp; Millwood</summary><div class="send-body">' +
+    '<p>Explore your options with these numbers: the exact numbers from the calculator above are already filled in below and go to Maple &amp; Millwood with your submission. Add your contact and property details — every field is required — then hit send and it goes straight to Maple &amp; Millwood, no extra step. We will look at real options for this deal — we try to get every borrower at least 2–3 options to choose from.</p>' +
+    '<div class="send-summary" id="sendSummary" aria-label="Your calculator scenario"></div>' +
+    '<input type="hidden" id="sendScenario" name="scenario">' +
+    '<form id="sendForm" novalidate><div class="send-fields">' +
+    '<div class="field"><label for="sendName">Name *</label><div class="inputbox"><input id="sendName" type="text" autocomplete="name" required aria-required="true" value="'+esc(sendState.name)+'"></div><p class="field-error" id="errName" hidden></p></div>' +
+    '<div class="field"><label for="sendEmail">Email *</label><div class="inputbox"><input id="sendEmail" type="email" autocomplete="email" required aria-required="true" value="'+esc(sendState.email)+'"></div><p class="field-error" id="errEmail" hidden></p></div>' +
+    '<div class="field"><label for="sendPhone">Phone *</label><div class="inputbox"><input id="sendPhone" type="tel" autocomplete="tel" required aria-required="true" value="'+esc(sendState.phone)+'"></div><p class="field-error" id="errPhone" hidden></p></div>' +
+    '<div class="field"><label for="sendCredit">Middle credit score *</label><div class="inputbox"><input id="sendCredit" type="number" inputmode="numeric" min="300" max="850" step="1" required aria-required="true" placeholder="e.g. 720" value="'+esc(sendState.credit)+'"></div><p class="field-error" id="errCredit" hidden></p></div>' +
+    (activeId !== "flip"
+      ? '<div class="field"><label for="sendProperties">How many properties do you currently own? *</label><div class="inputbox"><input id="sendProperties" type="number" inputmode="numeric" min="0" step="1" required aria-required="true" placeholder="e.g. 3" value="'+esc(sendState.properties)+'"></div><p class="field-error" id="errProperties" hidden></p></div>'
+      : "") +
+    '<div class="field wide"><label for="sendAddress">Property address *</label><div class="inputbox"><input id="sendAddress" type="text" autocomplete="street-address" required aria-required="true" value="'+esc(sendState.address)+'"></div><p class="field-error" id="errAddress" hidden></p></div>' +
+    '<div class="field"><label for="sendCity">Property city *</label><div class="inputbox"><input id="sendCity" type="text" required aria-required="true" value="'+esc(sendState.city)+'"></div><p class="field-error" id="errCity" hidden></p></div>' +
+    '<div class="field"><label for="sendState">Property state *</label><div class="inputbox"><select id="sendState" required aria-required="true">'+stateOptions+'</select></div><p class="field-error" id="errState" hidden></p></div>' +
+    '<div class="field wide"><label for="sendNote">Anything else we should know? *</label><div class="inputbox"><input id="sendNote" type="text" required aria-required="true" value="'+esc(sendState.note)+'"></div><p class="field-error" id="errNote" hidden></p></div>' +
+    '</div>' +
+    '<div class="field wide" style="margin-bottom:14px"><label class="check"><input type="checkbox" id="sendConsent"'+(sendState.consent ? " checked" : "")+'>I agree to be contacted about this deal. *</label><p class="field-error" id="errConsent" hidden></p></div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:10px">' +
+    '<button type="submit" class="btn teal small" id="sendSubmitBtn">Send my numbers</button>' +
+    '<button type="button" class="btn ghost small" id="copyNumbersBtn">Copy my numbers</button>' +
+    '</div>' +
+    '<p class="send-status" id="sendStatus" aria-live="polite"></p>' +
+    '</form></div></details>';
+  updateSendSummary();
+
+  var details = document.getElementById("sendNumbers");
+  details.addEventListener("toggle", function(){ sendOpen = details.open; });
+
+  [["sendName","name"],["sendEmail","email"],["sendPhone","phone"],
+   ["sendAddress","address"],["sendCity","city"],["sendNote","note"]
+  ].forEach(function(pair){
+    var el = document.getElementById(pair[0]);
+    el.addEventListener("input", function(){
+      sendState[pair[1]] = el.value; clearSentMark();
+    });
+  });
+  var stateSel = document.getElementById("sendState");
+  stateSel.addEventListener("change", function(){
+    sendState.state = stateSel.value; clearSentMark();
+  });
+  var consent = document.getElementById("sendConsent");
+  consent.addEventListener("change", function(){
+    sendState.consent = consent.checked; clearSentMark();
+  });
+
+  var credit = document.getElementById("sendCredit");
+  function showCreditError(){
+    var err = creditError(credit.value), errEl = document.getElementById("errCredit");
+    errEl.textContent = err; errEl.hidden = !err;
+    credit.setAttribute("aria-invalid", err ? "true" : "false");
+    return err;
+  }
+  credit.addEventListener("input", function(){
+    sendState.credit = credit.value; clearSentMark();
+    if (!document.getElementById("errCredit").hidden) showCreditError();
+  });
+  credit.addEventListener("blur", function(){
+    showCreditError();
+  });
+
+  var properties = document.getElementById("sendProperties");
+  function propertiesError(v){
+    if (v === "" || v == null || String(v).trim() === "")
+      return "Enter how many properties you currently own (0 if none).";
+    if (!/^\d+$/.test(String(v).trim()))
+      return "Enter a whole number, 0 or more.";
+    return "";
+  }
+  function phoneError(v){
+    if (!v || !String(v).trim()) return "Enter your phone number.";
+    var digits = String(v).replace(/\D/g, "");
+    if (digits.length < 10 || digits.length > 15)
+      return "Enter a valid phone number, including area code.";
+    return "";
+  }
+  function showPropertiesError(){
+    if (!properties) return "";
+    var err = propertiesError(properties.value),
+        errEl = document.getElementById("errProperties");
+    errEl.textContent = err; errEl.hidden = !err;
+    properties.setAttribute("aria-invalid", err ? "true" : "false");
+    return err;
+  }
+  if (properties){
+    properties.addEventListener("input", function(){
+      sendState.properties = properties.value; clearSentMark();
+      if (!document.getElementById("errProperties").hidden)
+        showPropertiesError();
+      updateSendSummary();
+    });
+    properties.addEventListener("blur", function(){
+      showPropertiesError();
+    });
+  }
+
+  /* Sync from the DOM first (covers autofill), then validate:
+     every field in this form is required. Runs before composing
+     the email or copying, so nothing incomplete goes out. */
+  function validateSendForm(){
+    [["sendName","name"],["sendEmail","email"],["sendPhone","phone"],
+     ["sendCredit","credit"],["sendAddress","address"],
+     ["sendCity","city"],["sendNote","note"]
+    ].forEach(function(pair){
+      sendState[pair[1]] = document.getElementById(pair[0]).value;
+    });
+    sendState.state = document.getElementById("sendState").value;
+    if (properties) sendState.properties = properties.value;
+    sendState.consent = document.getElementById("sendConsent").checked;
+    var firstBad = null;
+    function check(id, errId, err){
+      var el = document.getElementById(id), errEl = document.getElementById(errId);
+      errEl.textContent = err; errEl.hidden = !err;
+      el.setAttribute("aria-invalid", err ? "true" : "false");
+      if (err && !firstBad) firstBad = el;
+      return !err;
+    }
+    var ok = check("sendName","errName",
+        sendState.name.trim() ? "" : "Enter your name.") &
+      check("sendEmail","errEmail",
+        !sendState.email.trim() ? "Enter your email address."
+        : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sendState.email.trim())
+          ? "" : "Enter a valid email address.") &
+      check("sendPhone","errPhone", phoneError(sendState.phone)) &
+      check("sendCredit","errCredit", creditError(sendState.credit)) &
+      (properties
+        ? check("sendProperties","errProperties",
+            propertiesError(sendState.properties))
+        : 1) &
+      check("sendAddress","errAddress",
+        sendState.address.trim() ? "" : "Enter the property address.") &
+      check("sendCity","errCity",
+        sendState.city.trim() ? "" : "Enter the property city.") &
+      check("sendState","errState",
+        sendState.state ? "" : "Select the property state.") &
+      check("sendNote","errNote",
+        sendState.note.trim() ? "" : "Tell us anything else we should know about this deal.") &
+      check("sendConsent","errConsent",
+        sendState.consent ? "" : "Check the box so we can contact you about this deal.");
+    if (!ok){
+      document.getElementById("sendStatus").textContent =
+        "Please complete every field marked * before sending.";
+      if (firstBad) firstBad.focus();
+      return false;
+    }
+    updateSendSummary();
+    return true;
+  }
+
+  /* Delivery is email, sent straight from this form: POST every
+     form field plus the full scenario to FormSubmit's AJAX
+     endpoint for Daniel's inbox, so the visitor never leaves the
+     page or opens a mail app. Only if that request fails do we
+     fall back to a prefilled mailto compose link, alongside the
+     Copy my numbers button below. */
+  document.getElementById("sendForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    if (sendInFlight) return;
+    if (!validateSendForm()) return;
+    var title = scenarioTitle();
+    var subject = "Deal Calculator Submission — " + title +
+      " — " + sendState.name.trim();
+    var body = submissionText();
+    /* Already sent this exact scenario (e.g. Enter pressed again):
+       keep the confirmation up instead of sending a duplicate. */
+    if (sendSent && body === sendSentKey){
+      document.getElementById("sendStatus").textContent = SEND_SUCCESS;
+      setSendButtonState();
+      return;
+    }
+    var payload = {
+      _subject: subject,
+      _template: "table",
+      _replyto: sendState.email.trim(),
+      name: sendState.name.trim(),
+      email: sendState.email.trim(),
+      phone: sendState.phone.trim(),
+      middle_credit_score: String(sendState.credit).trim()
+    };
+    if (activeId !== "flip")
+      payload.properties_owned = String(sendState.properties).trim();
+    payload.property_address = sendState.address.trim();
+    payload.property_city = sendState.city.trim();
+    payload.property_state = sendState.state;
+    payload.note = sendState.note.trim();
+    payload.consent = sendState.consent
+      ? "Yes — agreed to be contacted about this deal" : "No";
+    payload.calculator_tab = title;
+    payload.scenario = body + "\n\nScenario settings: " + scenarioQuery();
+
+    sendInFlight = true;
+    sendSent = false; sendSentKey = null;
+    setSendButtonState();
+    var status = document.getElementById("sendStatus");
+    if (status)
+      status.textContent = "Sending your numbers to Maple & Millwood…";
+
+    function finishSuccess(){
+      sendInFlight = false;
+      var nowKey = null;
+      try { nowKey = submissionText(); } catch(e) {}
+      /* Mark sent only if the form still shows the exact scenario
+         that was sent; if they switched tabs mid-send, leave the
+         new scenario sendable. */
+      sendSent = (nowKey === body);
+      sendSentKey = sendSent ? body : null;
+      var st = document.getElementById("sendStatus");
+      if (st) st.textContent = SEND_SUCCESS;
+      setSendButtonState();
+    }
+    function finishFailure(){
+      sendInFlight = false;
+      sendSent = false; sendSentKey = null;
+      var mailto = "mailto:daniel@mapleandmillwood.com?subject=" +
+        encodeURIComponent(subject) +
+        "&body=" + encodeURIComponent(body);
+      var st = document.getElementById("sendStatus");
+      if (st) st.innerHTML =
+        "That didn't go through. " +
+        '<a href="' + esc(mailto) + '">Open a prefilled email instead</a>' +
+        " and hit send there, or use Copy my numbers and email " +
+        '<a href="mailto:daniel@mapleandmillwood.com">daniel@mapleandmillwood.com</a>.';
+      setSendButtonState();
+    }
+
+    if (!window.fetch){ finishFailure(); return; }
+    var controller = window.AbortController ? new AbortController() : null;
+    var timer = controller
+      ? setTimeout(function(){ controller.abort(); }, 20000) : null;
+    fetch("https://formsubmit.co/ajax/daniel@mapleandmillwood.com", {
+      method: "POST",
+      headers: {"Content-Type": "application/json",
+        "Accept": "application/json"},
+      body: JSON.stringify(payload),
+      signal: controller ? controller.signal : undefined
+    }).then(function(res){
+      if (timer) clearTimeout(timer);
+      if (!res.ok) throw new Error("Send failed: " + res.status);
+      return res.json().catch(function(){ return {}; });
+    }).then(function(data){
+      if (data && (data.success === false || data.success === "false"))
+        throw new Error(data.message || "Send failed");
+      finishSuccess();
+    }).catch(function(){
+      if (timer) clearTimeout(timer);
+      finishFailure();
+    });
+  });
+
+  /* Fallback if the direct send fails: copy the same full
+     submission (form fields + scenario) to paste into an email
+     manually. */
+  document.getElementById("copyNumbersBtn").addEventListener("click", function(){
+    if (!validateSendForm()) return;
+    var status = document.getElementById("sendStatus"),
+        text = submissionText();
+    function done(){
+      status.innerHTML = "Copied — paste your numbers into an email to " +
+        '<a href="mailto:daniel@mapleandmillwood.com">daniel@mapleandmillwood.com</a>.';
+    }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch(e){
+        status.textContent = "Copy didn't work in this browser — " +
+          "email your numbers to daniel@mapleandmillwood.com.";
+      }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText)
+      navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  var copy = document.getElementById("copyBtn");
+  copy.addEventListener("click", function(){
+    var msg = document.getElementById("copiedMsg"), text = summaryText();
+    function done(){ msg.textContent = "Copied — paste these numbers into your notepad or a new tab to save or share this scenario."; }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch(e){ msg.textContent = "Copy didn't work in this browser — your numbers are shown in the Send my numbers section below."; }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText)
+      navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+}
+/* Bottom-of-calculator / in-calculator "Explore Your Options"
+   links scroll to the Send my numbers section, open it, and focus
+   the first field. The top-of-page buttons link to #tabs instead,
+   so visitors pick a calculator type and get started. */
+document.addEventListener("click", function(ev){
+  var a = ev.target.closest ? ev.target.closest('a[href="#sendNumbers"]') : null;
+  if (!a) return;
+  ev.preventDefault();
+  var details = document.getElementById("sendNumbers");
+  if (!details) return;
+  details.open = true; sendOpen = true;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  details.scrollIntoView({behavior: reduce ? "auto" : "smooth", block:"start"});
+  setTimeout(function(){
+    var first = document.getElementById("sendName");
+    if (first) first.focus({preventScroll:true});
+  }, reduce ? 50 : 500);
+});
+
+renderTabs();
+renderCalc();
+</script>
+</body>
+</html>
