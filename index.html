@@ -744,15 +744,7 @@ N/A — I already own the land
 </div>
 <div class="field">
 <label>Estimated Credit Score *</label>
-<select id="credit_score" required>
-<option value="">Select...</option>
-<option value="Below 640">Below 640</option>
-<option value="640-679">640-679</option>
-<option value="680-699">680-699</option>
-<option value="700-719">700-719</option>
-<option value="720-739">720-739</option>
-<option value="740+">740+</option>
-</select>
+<input type="text" id="credit_score" placeholder="720" inputmode="numeric" maxlength="3" required>
 </div>
 <div class="field">
 <label>Liquid Funds Available</label>
@@ -1088,6 +1080,16 @@ reader.onerror = () => reject(new Error('Could not read file'));
 reader.readAsDataURL(file);
 });
 }
+function creditScoreRange(score) {
+// Lead scoring and lender matching expect these ranges, so the exact score is sent alongside them.
+if (score < 640) return 'Below 640';
+if (score < 680) return '640-679';
+if (score < 700) return '680-699';
+if (score < 720) return '700-719';
+if (score < 740) return '720-739';
+return '740+';
+}
+
 function showError(msg){
 const banner = document.getElementById('errorBanner');
 banner.textContent = msg;
@@ -1137,7 +1139,8 @@ if (rented === 'No' && !document.getElementById('market_rent').value) { alert('P
 }
 
 if (!document.getElementById('experience').value) { alert('Please select the number of investment properties completed in the last 3 years.'); return; }
-if (!document.getElementById('credit_score').value) { alert('Please select your estimated credit score.'); return; }
+const creditScore = document.getElementById('credit_score').value.trim();
+if (!/^\d{3}$/.test(creditScore) || +creditScore < 300 || +creditScore > 850) { alert('Please enter your estimated credit score as a number between 300 and 850.'); return; }
 if (!document.getElementById('owns_primary').value) { alert('Please let us know if you own your primary residence.'); return; }
 if (!document.getElementById('citizenship_status').value) { alert('Please select your citizenship status.'); return; }
 const derogVal = document.getElementById('derogatory').value;
@@ -1206,7 +1209,8 @@ market_rent: getRawMoney('market_rent'),
 under_contract: document.getElementById('under_contract').value,
 close_date: document.getElementById('close_date').value,
 experience: document.getElementById('experience').value,
-credit_score: document.getElementById('credit_score').value,
+credit_score: creditScoreRange(+creditScore),
+credit_score_exact: +creditScore,
 liquid_funds: document.getElementById('liquid_funds').value,
 entity_type: document.getElementById('entity_type').value,
 owns_primary: document.getElementById('owns_primary').value,
@@ -1214,7 +1218,7 @@ derogatory: document.getElementById('derogatory').value,
 derogatory_timing: document.getElementById('derogatory_timing').value,
 citizenship_status: document.getElementById('citizenship_status').value,
 construction_experience: document.getElementById('construction_experience').value,
-message: document.getElementById('message').value,
+message: ('Credit score entered: ' + creditScore + '\n\n' + document.getElementById('message').value).trim(),
 consent: true,
 consent_timestamp: new Date().toISOString(),
 contract_file_name,
